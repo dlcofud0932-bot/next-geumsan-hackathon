@@ -1,4 +1,4 @@
-/* Use the same typography and color tokens as the home, with service-specific layouts. */
+/* Shared service components use the home tokens documented in DESIGN.md. */
 .is-service-view {
   --bg: var(--hd-canvas);
   --card: var(--hd-section);
@@ -34,10 +34,27 @@
   overflow-wrap: anywhere;
 }
 
+.service-shell {
+  --service-gutter: max(15px, 4vw);
+  --service-control: var(--hd-button-height);
+  --service-field-size: 14px;
+  --service-detail-size: 13px;
+  --service-divider: rgba(244, 234, 217, .18);
+  --service-boundary: var(--hd-line);
+  --service-ring: 3px;
+  --service-ring-offset: 3px;
+  --service-button-padding: 20px;
+  --service-button-hover: color-mix(in srgb, var(--sand) 85%, var(--ink));
+}
+
 .is-service-view .inside-top {
   --sub: var(--ink);
   --cta: transparent;
   --cta-ink: var(--ink);
+}
+
+.service-header .service-menu-toggle {
+  display: none;
 }
 
 .is-service-view .inside-nav button[aria-current] {
@@ -67,13 +84,22 @@
   --service-width: var(--hd-box-width);
 }
 
+.service-shell > :is(.service-catalog, .seller-shell) {
+  width: min(100%, var(--service-width));
+  padding-inline: var(--service-gutter);
+}
+
+.service-shell > .test-results-shell {
+  --service-width: 880px;
+}
+
 .is-service-view main [id] {
   scroll-margin-top: calc(var(--hd-header-height) - 8px);
 }
 
 .is-service-view :focus-visible {
-  outline: 2px solid var(--leaf);
-  outline-offset: 4px;
+  outline: var(--service-ring, 2px) solid var(--leaf);
+  outline-offset: var(--service-ring-offset, 4px);
 }
 
 .is-service-view :is(h1, h2, h3)[tabindex="-1"]:focus {
@@ -85,6 +111,10 @@
   justify-items: start;
   gap: 10px;
   margin-bottom: var(--service-section);
+}
+
+.service-shell .service-intro {
+  margin-bottom: clamp(24px, 3.5vw, 44px);
 }
 
 .is-service-view :is(.service-intro h1, .order-page-heading h1, .order-empty h1, .box-builder h1) {
@@ -139,7 +169,8 @@
 
 .is-service-view :is(
   .box-builder-summary h2, .product-card h3, .recommended-copy h3,
-  .published-test-card h3, .detail-dialog h2, .herbgo-found-copy h3
+  .published-test-card h3, .detail-dialog h2, .herbgo-found-copy h3,
+  .opened-product-copy h3, .review-product-head h3
 ) {
   font-family: var(--font-body);
   font-weight: 800;
@@ -152,7 +183,7 @@
 }
 
 .is-service-view .button {
-  padding-inline: 18px;
+  padding-inline: var(--service-button-padding, 18px);
   border-radius: var(--hd-button-radius);
   font-size: 14px;
   box-shadow: none;
@@ -165,13 +196,13 @@
 }
 
 .is-service-view :is(.button-dark, .button-light):hover:not(:disabled) {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--service-button-hover, var(--ink));
+  background: var(--service-button-hover, var(--ink));
   box-shadow: none;
 }
 
 .is-service-view .button-outline {
-  border-color: var(--line);
+  border-color: var(--service-boundary, var(--line));
   background: transparent;
   color: var(--ink);
 }
@@ -226,6 +257,12 @@
   color: var(--leaf);
 }
 
+.service-shell .empty-icon {
+  border-color: var(--service-boundary);
+  background: var(--bg);
+  color: var(--leaf);
+}
+
 .is-service-view .toast-message {
   border-color: var(--line);
   background: var(--soft);
@@ -235,8 +272,8 @@
 
 .is-service-view :is(
   .product-card, .recommended-product-card, .box-recommend-card, .order-status-card,
-  .order-empty, .opened-box-card, .review-card, .published-test-card, .seller-ops-section,
-  .metric-card, .analytics-card, .planning-request-card, .seller-campaign-card, .plan-result,
+  .order-empty, .opened-box-card, .review-card, .published-test-card, .seller-form,
+  .metric-grid, .analytics-card, .planning-request-card, .seller-campaign-card, .plan-result,
   .plan-result-card, .signal-card, .signal-empty, .recent-order-strip, .seller-toolbar,
   .public-test-empty, .box-builder-summary, .box-order-panel
 ) {
@@ -304,7 +341,7 @@
   border-color: var(--line);
 }
 
-.is-service-view :is(.taste-test-section, .recommendations-section, .box-recommendations-section, .herbgo-panel, .seller-ops-section) {
+.is-service-view :is(.taste-test-section, .recommendations-section, .box-recommendations-section, .herbgo-panel) {
   margin-top: var(--service-section);
   padding: var(--service-inset);
 }
@@ -317,11 +354,21 @@
 
 .is-service-view :is(select, textarea, input:not([type="radio"], [type="checkbox"], [type="hidden"])) {
   min-height: var(--service-control);
-  border: 1px solid var(--line);
+  border: 1px solid var(--service-boundary, var(--line));
   border-radius: var(--service-field-radius);
   background: var(--bg);
   color: var(--ink);
-  font: 400 14px/1.5 var(--font-body);
+  font: 400 var(--service-field-size, 14px)/1.5 var(--font-body);
+}
+
+.service-shell textarea {
+  resize: vertical;
+}
+
+.service-shell :is(select, textarea, input):disabled {
+  color: var(--mute);
+  background: var(--card);
+  cursor: not-allowed;
 }
 
 .is-service-view :is(select, textarea, input)::placeholder {
@@ -345,6 +392,16 @@
   font-family: var(--font-body);
 }
 
+.service-shell :is(.rating-option, .price-response-option, .campaign-decision-options) input + span {
+  min-height: var(--service-control);
+  border-radius: var(--hd-button-radius);
+  font: 700 var(--service-detail-size)/1.35 var(--font-body);
+}
+
+.service-shell :is(.rating-option, .price-response-option, .campaign-decision-options, .seller-stage-choice):hover input:not(:checked) + span {
+  border-color: var(--sand);
+}
+
 .is-service-view :is(
   .taste-choice, .rating-option, .price-response-option, .seller-stage-choice, .campaign-decision-options
 ) input:checked + span {
@@ -356,6 +413,51 @@
 .is-service-view :is(.seller-toolbar label, .rating-field legend, .box-order-panel > label, .review-comment-field) {
   color: var(--ink);
   font-size: 14px;
+}
+
+.service-catalog > .section-block {
+  padding-block: 0 12px;
+}
+
+.service-catalog .inside-product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.service-catalog .inside-product-image:focus-visible {
+  outline-offset: calc(-1 * var(--service-ring));
+}
+
+.service-catalog .inside-product-copy {
+  align-content: start;
+  flex: 1;
+}
+
+.service-catalog :is(.inside-product-herb, .inside-product-copy p, .inside-product-copy small) {
+  color: var(--sub);
+  font-size: 11px;
+}
+
+.service-catalog .inside-product-herb {
+  color: var(--leaf);
+}
+
+.service-catalog .inside-product-copy strong {
+  font-size: 15px;
+}
+
+.service-catalog .inside-product-actions {
+  grid-template-columns: 1fr;
+}
+
+.service-catalog .inside-product-detail {
+  min-height: var(--service-control);
+  font: 700 var(--service-detail-size)/1.25 var(--font-body);
+}
+
+.service-catalog .inside-product-detail:hover {
+  border-color: var(--sand);
+  background: var(--soft);
 }
 
 .is-service-view .product-grid {
@@ -395,6 +497,10 @@
   background: rgba(26, 16, 11, .72);
 }
 
+.service-shell .detail-dialog {
+  box-shadow: 0 28px 90px rgba(26, 16, 11, .35);
+}
+
 .is-service-view .dialog-close {
   width: var(--service-control);
   height: var(--service-control);
@@ -418,6 +524,10 @@
 .is-service-view .dialog-order-actions {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0 0 20px;
+}
+
+.service-shell .dialog-order-actions {
+  margin: 18px 0 0;
 }
 
 .is-service-view .box-service-intro {
@@ -445,7 +555,7 @@
 
 .is-service-view .service-box-option {
   align-items: stretch;
-  padding: clamp(16px, 2vw, 24px);
+  padding: clamp(18px, 2vw, 24px);
 }
 
 .is-service-view .service-box-option h2 {
@@ -455,6 +565,15 @@
 
 .is-service-view .service-box-option p {
   margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.service-box-option .eyebrow {
+  font-size: 12px;
+}
+
+.service-box-option .button {
+  min-height: 44px;
   font-size: 13px;
 }
 
@@ -520,13 +639,6 @@
   color: var(--cta-ink);
 }
 
-.is-service-view .box-builder {
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0;
-  background: transparent;
-}
-
 .is-service-view .box-builder h1 {
   font-size: clamp(34px, 4.6vw, 56px);
 }
@@ -567,13 +679,6 @@
   line-height: 1.2;
 }
 
-.is-service-view .allergen-warning {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink) !important;
-  font-size: 12px !important;
-}
-
 .is-service-view .box-savings {
   margin-top: 14px;
   padding: 4px 12px;
@@ -599,18 +704,81 @@
   font-size: 12px;
 }
 
-.is-service-view .order-status-illustration,
-.is-service-view .order-status-card.is-opened .order-status-illustration {
-  background: var(--sand);
+.order-page-heading {
+  margin: 0 0 24px;
 }
 
-.is-service-view .box-illustration {
-  color: var(--cta-ink);
+.order-page-heading p {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.is-service-view .order-empty {
+  min-height: 0;
+  padding: clamp(24px, 4vw, 48px);
+  border-style: dashed;
+  background: rgba(244, 234, 217, .035);
+}
+
+.is-service-view .order-empty p {
+  margin: 12px 0 20px;
+}
+
+.is-service-view .order-status-illustration {
+  min-height: 0;
+  aspect-ratio: 5 / 4;
+  background: var(--bg);
+}
+
+.is-service-view .order-status-card.is-opened .order-status-illustration {
   background: var(--hd-paper);
 }
 
-.is-service-view .box-illustration .box-leaf {
-  color: var(--cta-ink);
+.opened-box-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sealed-box-image {
+  position: relative;
+  width: 60%;
+  aspect-ratio: 383 / 398;
+}
+
+.sealed-box-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+
+.sealed-box-image img:first-child {
+  top: 11%;
+  left: .8%;
+  width: 98.4%;
+}
+
+.is-service-view :is(.order-status-copy > p, .opened-product-copy > p, .rating-field legend small, .review-price-field legend small) {
+  font-size: var(--service-detail-size);
+}
+
+.service-shell :is(.review-product-thumb, .opened-product-art) .product-art-label {
+  display: none;
+}
+
+.is-service-view .review-card {
+  min-width: 0;
+  padding: var(--service-inset);
+}
+
+.is-service-view :is(.rating-field, .review-price-field) {
+  margin-bottom: 5px;
+  border-color: var(--service-divider);
+}
+
+.is-service-view .review-price-field legend {
+  flex-wrap: wrap;
+  font-size: 14px;
 }
 
 .is-service-view .published-tests-section {
@@ -626,6 +794,9 @@
 
 .is-service-view .public-test-empty {
   padding: var(--service-inset);
+  border-style: dashed;
+  border-radius: 13px;
+  background: rgba(244, 234, 217, .035);
 }
 
 .is-service-view .public-test-empty h2 {
@@ -637,8 +808,102 @@
   font-size: 14px;
 }
 
+.is-service-view .published-test-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.is-service-view .published-test-card {
+  padding: var(--service-inset);
+}
+
+.is-service-view :is(.published-test-stats, .published-improvement p) {
+  font-size: var(--service-detail-size);
+}
+
+.service-shell .published-improvement {
+  padding: 12px 0 8px;
+  background: transparent;
+}
+
+.service-shell .published-test-card > .button {
+  justify-self: start;
+}
+
+.seller-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(16px, 2.6vw, 36px);
+  padding: 4px 0;
+  border-block: 1px solid var(--service-divider);
+}
+
+.is-service-view .seller-service-intro {
+  margin-bottom: 20px;
+}
+
 .is-service-view .seller-toolbar {
-  margin-bottom: 0;
+  margin-bottom: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.is-service-view .metric-grid {
+  gap: 1px;
+  overflow: hidden;
+  background: var(--service-divider);
+}
+
+.is-service-view .metric-card {
+  min-height: 0;
+  padding: clamp(13px, 2vw, 22px);
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+}
+
+.metric-card > strong,
+.box-order-panel .total-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.is-service-view .metric-card > span,
+.is-service-view .metric-card > p {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.is-service-view .analytics-grid {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.is-service-view .analytics-card {
+  min-height: 0;
+  padding: var(--service-inset);
+}
+
+.is-service-view .analytics-card-heading {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.is-service-view .analytics-card-heading h3 {
+  margin: 0;
+}
+
+.is-service-view .analytics-card-heading :is(.sample-count, .source-lock) {
+  position: static;
+  flex: none;
+}
+
+.is-service-view .source-analytics {
+  grid-column: 1 / -1;
+}
+
+.source-analytics .source-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 }
 
 .is-service-view .dashboard-section {
@@ -663,6 +928,66 @@
   font-weight: 700;
 }
 
+.is-service-view .seller-ops-section {
+  margin: var(--service-section) 0 0;
+  padding: var(--service-section) 0 0;
+  border: 0;
+  border-top: 1px solid var(--service-divider);
+  border-radius: 0;
+  background: transparent;
+}
+
+.is-service-view .seller-form {
+  gap: 24px;
+  padding: var(--service-inset);
+}
+
+.is-service-view .seller-form-grid {
+  gap: 14px 18px;
+}
+
+.seller-field-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.seller-field-group > legend {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--service-divider);
+  font: 800 16px/1.4 var(--font-body);
+}
+
+.is-service-view :is(.seller-form-grid > label, .campaign-outcome-form > label, .seller-stage-choice strong, .seller-product-stage legend, .seller-test-criteria legend) {
+  font: 700 var(--service-detail-size)/1.45 var(--font-body);
+}
+
+.is-service-view :is(
+  .seller-local-note, .seller-stage-choice small, .seller-empty-inline, .seller-empty-inline p,
+  .seller-product-record p, .campaign-card-head p, .campaign-no-responses,
+  .campaign-outcome p, .source-card p, .source-card small, .rating-bar-label,
+  .price-analytics p, .no-rating-data p, .signal-card p, .request-step p
+) {
+  font-size: var(--service-detail-size);
+}
+
+.is-service-view .seller-check-label {
+  padding-block: 8px;
+}
+
+.is-service-view .seller-check-label input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.is-service-view .seller-stage-choice input:checked + span :is(strong, small) {
+  color: var(--cta-ink);
+}
+
 .is-service-view .site-footer {
   min-height: 76px;
   padding: 14px max(var(--service-gutter), (100% - var(--service-width)) / 2);
@@ -676,19 +1001,63 @@
   font-size: 13px;
 }
 
-@media (min-width: 1050px) {
-  .is-service-view .seller-service-intro {
-    grid-template-columns: minmax(0, 1fr) auto;
+@media (min-width: 761px) and (max-width: 1050px) {
+  .is-service-view .metric-grid .metric-card:last-child {
+    grid-column: span 2;
   }
+}
 
-  .is-service-view .seller-service-intro .service-intro-actions {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: end;
+@media (max-width: 760px) {
+  .is-service-view .metric-grid .metric-card:last-child {
+    grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 699px) {
+  .service-shell {
+    --service-field-size: 16px;
+  }
+
+  .service-header .service-menu-toggle {
+    display: inline-grid;
+    place-content: center;
+    min-height: 44px;
+    padding-inline: 7px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .service-header .service-menu-toggle[aria-expanded="true"] {
+    color: var(--leaf);
+  }
+
+  .service-header .service-menu-toggle[aria-expanded="true"] + .inside-nav {
+    position: absolute;
+    inset: var(--hd-header-height) 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: start;
+    gap: 4px 12px;
+    max-height: calc(100dvh - var(--hd-header-height));
+    padding: 10px var(--service-gutter) 14px;
+    overflow: auto;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .service-header .inside-nav button {
+    min-height: 44px;
+    padding-inline: 8px;
+    text-align: left;
+  }
+
+  .service-header .inside-nav button:focus-visible {
+    outline-offset: calc(-1 * var(--service-ring));
+  }
+
   .is-service-view .service-mobile-menu {
     display: block;
     margin-top: 12px;
@@ -739,6 +1108,18 @@
   .is-service-view .service-steps {
     gap: 8px 12px;
     font-size: 12px;
+  }
+
+  .is-service-view .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .is-service-view .order-status-illustration {
+    aspect-ratio: 5 / 3;
+  }
+
+  .sealed-box-image {
+    width: 42%;
   }
 }
 

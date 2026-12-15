@@ -77,14 +77,14 @@
 .box-specs > span:last-child { color: var(--green-deep); font-size: 13px; font-weight: 700; }
 .box-specs small { color: #8a9285; font-size: 8px; font-weight: 500; }
 .box-disabled-note { min-height: 0 !important; margin: 9px 0 0 !important; color: #8a6f61 !important; font-size: 10px !important; }
-.box-builder { margin-top: 38px !important; padding: 28px !important; border: 1px solid #e0e1d7; border-radius: 12px; background: rgba(255,254,251,.76); }
+.page-shell > .box-builder { padding: 0; }
 .box-builder-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 32px; padding-top: 13px; }
 .box-builder-summary { padding: 17px 20px; border-radius: 10px; background: #f1f2ea; }
 .box-builder-summary h3 { margin: 8px 0 4px; font-size: 21px; }
 .box-builder-summary > p { margin-bottom: 15px; font-size: 11px; }
 .box-builder-spec { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid #dfe2d8; color: #737c70; font-size: 10px; }
 .box-builder-spec strong { color: #4f5d4d; font-size: 10px; font-weight: 600; text-align: right; }
-.allergen-warning { margin: 10px 0 0 !important; padding: 9px 10px; border-radius: 6px; background: #f5eee0; color: #806c50 !important; font-size: 10px !important; }
+.box-builder-summary > .allergen-warning { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--service-field-radius); color: var(--ink); font-size: 12px; }
 .box-order-panel { padding: 6px 4px; }
 .box-order-panel > label { display: block; margin-bottom: 7px; color: #546151; font-size: 11px; font-weight: 700; }
 .box-order-panel select, .seller-toolbar select { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid #d5dbd0; border-radius: 7px; background: #fffefb; color: var(--ink); font-size: 12px; }
@@ -355,7 +355,6 @@
   .box-choice-body { padding: 16px; }
   .box-choice-body h2 { font-size: 19px; }
   .box-choice-body > p { min-height: 0; }
-  .box-builder { padding: 17px !important; }
   .box-builder-grid { grid-template-columns: 1fr; gap: 17px; }
   .box-builder-summary { padding: 14px; }
   .recent-order-strip { align-items: flex-start; flex-direction: column; padding: 15px; }

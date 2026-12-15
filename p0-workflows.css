@@ -136,11 +136,11 @@
 .seller-ops-section .section-heading p { margin: 0; color: var(--mute); font-size: 11px; }
 .seller-form { display: grid; gap: 15px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: color-mix(in srgb,var(--bg) 47%,var(--card)); }
 .seller-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.seller-form-grid > label, .campaign-outcome-form > label { min-width: 0; display: grid; gap: 5px; color: var(--ink); font-size: 11px; font-weight: 700; }
+.seller-form-grid > label, .campaign-outcome-form > label:not(.seller-check-label) { min-width: 0; display: grid; gap: 5px; color: var(--ink); font-size: 11px; font-weight: 700; }
 .seller-form-grid > label small { color: var(--mute); font-size: 9px; font-weight: 400; line-height: 1.5; }
 .seller-full-row { grid-column: 1/-1; }
 .seller-form input:focus, .seller-form select:focus, .seller-form textarea:focus, .campaign-outcome-form select:focus, .campaign-outcome-form textarea:focus, .review-price-field select:focus { outline: 2px solid var(--leaf); outline-offset: 2px; }
-.seller-check-label { display: flex !important; flex-direction: row; align-items: flex-start; gap: 9px !important; color: var(--ink); font-size: 10px !important; line-height: 1.55; }
+.seller-check-label { display: flex; align-items: flex-start; gap: 9px; color: var(--ink); font-size: var(--service-detail-size); line-height: 1.55; }
 .seller-check-label input { margin: 2px 0 0; }
 .seller-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .seller-local-note { color: var(--mute); font-size: 10px; }
@@ -187,13 +187,12 @@
 .campaign-review-summary { display: flex; flex-wrap: wrap; gap: 7px; }
 .campaign-review-summary span { padding: 5px 8px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 9px; }
 .campaign-no-responses { margin: 0; color: var(--mute); font-size: 10px; }
-.campaign-outcome { padding: 11px; border-left: 3px solid var(--leaf); border-radius: 6px; background: color-mix(in srgb,var(--leaf) 10%,var(--card)); }
+.campaign-outcome { padding: 12px; border: 1px solid var(--service-boundary); border-radius: var(--service-radius); background: var(--soft); }
 .campaign-outcome strong { color: var(--ink); font-size: 11px; }
 .campaign-outcome p { margin: 5px 0; color: var(--ink); font-size: 11px; line-height: 1.55; }
 .campaign-outcome small { color: var(--mute); font-size: 9px; }
 .campaign-outcome-form { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .campaign-outcome-form .button { min-height: 42px; justify-self: start; }
-.campaign-outcome-form > .seller-check-label { display: flex; }
 .campaign-decision-field { margin: 0; padding: 0; border: 0; }
 .campaign-decision-field legend { margin-bottom: 7px; color: var(--ink); font-size: 10px; font-weight: 700; }
 .campaign-decision-options { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -242,7 +241,6 @@
 @media (max-width: 1050px) {
   .metric-grid-p0 { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .analytics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .price-analytics { grid-column: 1/-1; }
 }
 @media (max-width: 760px) {
   .reference-nav-actions .reference-nav-link[data-target="test-results"] { display: none; }
@@ -251,7 +249,6 @@
   .herbgo-found-card { grid-template-columns: minmax(105px,.65fr) minmax(0,1.35fr); }
   .metric-grid-p0 { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .analytics-grid { grid-template-columns: 1fr; }
-  .price-analytics { grid-column: auto; }
 }
 @media (max-width: 560px) {
   .reference-site-header .reference-nav-link[data-view="explore"] { display: none; }

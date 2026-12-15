@@ -68,8 +68,18 @@
 .inside-brand small { margin-left: 8px; color: var(--sub); font: 700 11px/1 var(--font-body); letter-spacing: .16em; }
 .inside-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(10px,2vw,28px); }
 .inside-nav button { min-height: 42px; padding: 6px 0; border: 0; background: transparent; color: var(--sub); font-size: 13px; white-space: nowrap; transition: color .15s ease; }
-.inside-nav button:hover { color: var(--sand); }
+.inside-nav button:hover:not(:disabled) { color: var(--sand); }
+.inside-nav button:disabled { color: var(--hd-dim); opacity: 1; }
 .inside-order-link { min-height: 40px; flex: 0 0 auto; padding: 0 16px; border: 0; border-radius: 999px; background: var(--cta); color: var(--cta-ink); font-size: 12px; font-weight: 800; }
+
+@media (700px <= width <= 950px) {
+  .inside-top { gap: 10px; padding-inline: 16px; }
+  .inside-top .inside-nav { gap: 8px; }
+}
+
+@media (700px <= width <= 800px) {
+  .inside-top .inside-brand small { display: none; }
+}
 
 .inside-explode { position: relative; height: 640vh; background: var(--bg); }
 .inside-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); isolation: isolate; }
