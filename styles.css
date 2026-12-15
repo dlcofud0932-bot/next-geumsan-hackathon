@@ -22,8 +22,8 @@
   --shadow-sm: 0 6px 18px rgba(49, 35, 23, .08);
   --shadow-md: 0 16px 38px rgba(49, 35, 23, .14);
   --shadow-lg: 0 28px 72px rgba(38, 27, 19, .18);
-  --font-body: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: "Bagel Fat One", "Gothic A1", sans-serif;
+  --font-body: "Discovery Text", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Discovery Display", var(--font-body);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -74,7 +74,7 @@ p { color: var(--muted); }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
 .section-heading h2 { margin: 7px 0; font-size: clamp(28px,3.6vw,42px); line-height: 1.18; }
 .section-heading p { margin: 0; font-size: 13px; }
-.section-index { padding-bottom: 7px; color: #879182; font: 600 10px/1.4 Arial,sans-serif; letter-spacing: .12em; white-space: nowrap; }
+.section-index { padding-bottom: 7px; color: #879182; font: 600 10px/1.4 var(--font-body); letter-spacing: .12em; white-space: nowrap; }
 .text-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 0; border: 0; background: transparent; color: var(--green-deep); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .text-button span { color: #86927f; font-size: 16px; transition: transform .18s ease; }
 .text-button:hover span { transform: translate(2px,-2px); }
@@ -85,10 +85,10 @@ p { color: var(--muted); }
 .empty-inline { padding: 18px; border: 1px dashed #cbd2c4; border-radius: 9px; color: #7e8879; font-size: 12px; }
 
 .site-footer { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 22px; padding: 22px max(28px,calc((100% - 1220px)/2)); border-top: 1px solid #e1e2d9; background: #f0efe7; }
-.footer-brand { display: flex; align-items: center; gap: 8px; color: #596953; font: 700 8px/1.4 Arial,sans-serif; letter-spacing: .1em; }
-.footer-mark { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #aeb9a5; border-radius: 50%; color: #607558; font: 600 8px/1 Arial,sans-serif; }
+.footer-brand { display: flex; align-items: center; gap: 8px; color: #596953; font: 700 8px/1.4 var(--font-body); letter-spacing: .1em; }
+.footer-mark { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #aeb9a5; border-radius: 50%; color: #607558; font: 600 8px/1 var(--font-body); }
 .site-footer > p, .footer-demo { margin: 0; color: #7d8678; font-size: 9px; }
-.footer-demo { font: 600 8px/1.4 Arial,sans-serif; letter-spacing: .05em; }
+.footer-demo { font: 600 8px/1.4 var(--font-body); letter-spacing: .05em; }
 .toast-message { position: fixed; z-index: 80; right: 18px; bottom: 18px; max-width: min(430px,calc(100vw - 36px)); padding: 12px 15px; border: 1px solid #e5d6c1; border-radius: 9px; background: #fff8ea; color: #725d3d; box-shadow: var(--shadow-md); font-size: 11px; }
 
 @media (max-width: 760px) {

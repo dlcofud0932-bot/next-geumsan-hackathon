@@ -1,0 +1,753 @@
+/* Use the same typography and color tokens as the home, with service-specific layouts. */
+.is-service-view {
+  --bg: var(--hd-canvas);
+  --card: var(--hd-section);
+  --soft: #453126;
+  --ink: var(--hd-cream);
+  --sub: var(--hd-muted);
+  --mute: var(--sub);
+  --muted: var(--sub);
+  --dim: var(--sub);
+  --line: rgba(244, 234, 217, .28);
+  --leaf: var(--hd-leaf);
+  --sand: var(--hd-sand);
+  --cta: var(--sand);
+  --cta-ink: var(--hd-dark-ink);
+  --green-deep: var(--leaf);
+  --service-width: var(--hd-content-width);
+  --service-gutter: clamp(16px, 4vw, 48px);
+  --service-section: clamp(28px, 4vw, 56px);
+  --service-inset: clamp(18px, 2.6vw, 32px);
+  --service-radius: var(--hd-card-radius);
+  --service-field-radius: 8px;
+  --service-control: 44px;
+  --service-title-size: clamp(37px, 5.2vw, 66px);
+  --service-section-title: clamp(26px, 3.1vw, 38px);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--hd-header-height);
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: var(--font-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.is-service-view .inside-top {
+  --sub: var(--ink);
+  --cta: transparent;
+  --cta-ink: var(--ink);
+}
+
+.is-service-view .inside-nav button[aria-current] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--leaf);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
+.is-service-view .service-mobile-menu {
+  display: none;
+}
+
+.is-service-view > :is(.page-shell, .seller-shell),
+.is-service-view .service-mobile-menu {
+  width: min(100% - 2 * var(--service-gutter), var(--service-width));
+  margin-inline: auto;
+}
+
+.is-service-view > :is(.page-shell, .seller-shell) {
+  flex: 1;
+  padding: var(--service-section) 0 clamp(56px, 7vw, 88px);
+}
+
+.is-service-view > :is(.page-shell-narrow, .test-results-shell) {
+  --service-width: var(--hd-box-width);
+}
+
+.is-service-view main [id] {
+  scroll-margin-top: calc(var(--hd-header-height) - 8px);
+}
+
+.is-service-view :focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 4px;
+}
+
+.is-service-view :is(h1, h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.is-service-view .service-intro {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-bottom: var(--service-section);
+}
+
+.is-service-view :is(.service-intro h1, .order-page-heading h1, .order-empty h1, .box-builder h1) {
+  margin: 0;
+  color: var(--ink);
+  font: 400 var(--service-title-size)/1.06 var(--font-display);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.is-service-view .service-intro p {
+  max-width: 53ch;
+  margin: 0;
+  font-size: clamp(14px, 1.25vw, 16px);
+  line-height: 1.65;
+}
+
+.is-service-view :is(.service-intro-actions, .test-result-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+.is-service-view .service-intro-actions {
+  margin-top: 8px;
+}
+
+.is-service-view .eyebrow {
+  color: var(--leaf);
+  font: 800 11px/1.45 var(--font-body);
+  letter-spacing: .14em;
+}
+
+.is-service-view .section-heading {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: clamp(14px, 2vw, 24px);
+}
+
+.is-service-view :is(.section-heading h2, .herbgo-intro h2, .planning-intro h2) {
+  margin: 0 0 6px;
+  font: 400 var(--service-section-title)/1.14 var(--font-display);
+  text-wrap: balance;
+}
+
+.is-service-view .section-heading p {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.is-service-view :is(
+  .box-builder-summary h2, .product-card h3, .recommended-copy h3,
+  .published-test-card h3, .detail-dialog h2, .herbgo-found-copy h3
+) {
+  font-family: var(--font-body);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.is-service-view :is(.button, .text-button) {
+  min-height: var(--hd-button-height);
+  font-weight: 800;
+}
+
+.is-service-view .button {
+  padding-inline: 18px;
+  border-radius: var(--hd-button-radius);
+  font-size: 14px;
+  box-shadow: none;
+}
+
+.is-service-view :is(.button-dark, .button-light) {
+  border-color: var(--sand);
+  background: var(--sand);
+  color: var(--cta-ink);
+}
+
+.is-service-view :is(.button-dark, .button-light):hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: none;
+}
+
+.is-service-view .button-outline {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.is-service-view .button-outline:hover:not(:disabled) {
+  border-color: var(--sand);
+  background: var(--soft);
+}
+
+.is-service-view .button:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--mute);
+}
+
+.is-service-view .text-button {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.is-service-view .text-button span {
+  color: var(--leaf);
+}
+
+.is-service-view :is(
+  .demo-badge, .step-chip, .target-kind, .source-lock, .plan-status-tag, .campaign-status,
+  .order-meta span, .recommend-score, .name-candidates span
+) {
+  border-color: var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 11px;
+  white-space: normal;
+}
+
+.is-service-view :is(.data-notice, .quiet-info-panel, .seller-footer-note) {
+  margin: 20px 0 0;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--service-field-radius);
+  background: transparent;
+}
+
+.is-service-view :is(.data-notice, .quiet-info-panel, .seller-footer-note) p {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.is-service-view :is(.notice-mark, .info-symbol) {
+  border-color: var(--line);
+  color: var(--leaf);
+}
+
+.is-service-view .toast-message {
+  border-color: var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.is-service-view :is(
+  .product-card, .recommended-product-card, .box-recommend-card, .order-status-card,
+  .order-empty, .opened-box-card, .review-card, .published-test-card, .seller-ops-section,
+  .metric-card, .analytics-card, .planning-request-card, .seller-campaign-card, .plan-result,
+  .plan-result-card, .signal-card, .signal-empty, .recent-order-strip, .seller-toolbar,
+  .public-test-empty, .box-builder-summary, .box-order-panel
+) {
+  border: 1px solid var(--line);
+  border-radius: var(--service-radius);
+  background: var(--card);
+  box-shadow: none;
+}
+
+.is-service-view :is(
+  .herbgo-found-card, .herbgo-found-card.tone-plum, .herbgo-found-card.tone-ochre,
+  .herbgo-found-card.tone-blue, .dialog-herb-head, .dialog-herb-head.tone-plum,
+  .dialog-herb-head.tone-ochre, .dialog-herb-head.tone-blue,
+  .signal-card.signal-positive, .signal-card.signal-watch, .signal-card.signal-quote,
+  .plan-brand-card
+) {
+  background: var(--card);
+}
+
+.is-service-view :is(
+  .opened-product, .saved-rating-grid > div, .review-complete-banner, .published-test-stats,
+  .published-improvement, .source-card, .plan-insight-feature, .copy-draft, .schema-columns pre,
+  .sealed-reminder, .bundle-saving-note, .dialog-info-grid > div, .herbgo-tastes span,
+  .request-step > span
+) {
+  border-color: var(--line);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.is-service-view :is(
+  .section-index, .sample-count, .dashboard-period, .metric-card > span, .metric-card p,
+  .metric-card > strong small, .rating-bar-label, .rating-bar-label small, .rating-count,
+  .source-card small, .signal-label, .plan-card-label, .plan-insight-feature small,
+  .plan-result-card p, .plan-result-card .plan-muted, .api-status-note,
+  .copy-draft > span, .plan-disclaimer, .schema-details summary, .saved-rating-grid span,
+  .saved-rating-grid small, .rating-field legend small, .rating-scale-note, .saved-note,
+  .opened-box-heading, .dialog-source-note, .dialog-herb-head p, .dialog-info-grid span,
+  .dialog-price small, .product-detail-list dt, .herbgo-found-copy > p
+) {
+  color: var(--mute);
+}
+
+.is-service-view :is(
+  .metric-card > strong, .rating-bar-label strong, .source-card strong, .signal-card > strong,
+  .plan-insight-feature p, .request-step strong, .saved-rating-grid strong,
+  .dialog-info-grid strong, .product-detail-list dd, .no-rating-data span
+) {
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.is-service-view :is(.rating-track, .campaign-progress) {
+  background: var(--soft);
+}
+
+.is-service-view :is(.rating-track span, .campaign-progress span) {
+  background: var(--leaf);
+}
+
+.is-service-view :is(
+  .rating-field, .dialog-related, .product-detail-list, .product-detail-list > div,
+  .request-step, .planning-section, .schema-details
+) {
+  border-color: var(--line);
+}
+
+.is-service-view :is(.taste-test-section, .recommendations-section, .box-recommendations-section, .herbgo-panel, .seller-ops-section) {
+  margin-top: var(--service-section);
+  padding: var(--service-inset);
+}
+
+.is-service-view .recommendations-section {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+}
+
+.is-service-view :is(select, textarea, input:not([type="radio"], [type="checkbox"], [type="hidden"])) {
+  min-height: var(--service-control);
+  border: 1px solid var(--line);
+  border-radius: var(--service-field-radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--font-body);
+}
+
+.is-service-view :is(select, textarea, input)::placeholder {
+  color: var(--mute);
+  opacity: .9;
+}
+
+.is-service-view :is(input, textarea, select):focus {
+  border-color: var(--leaf);
+}
+
+.is-service-view :is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--sand);
+}
+
+.is-service-view :is(.taste-choice span, .rating-option span, .price-response-option span) {
+  min-height: var(--service-control);
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.is-service-view :is(
+  .taste-choice, .rating-option, .price-response-option, .seller-stage-choice, .campaign-decision-options
+) input:checked + span {
+  border-color: var(--sand);
+  background: var(--sand);
+  color: var(--cta-ink);
+}
+
+.is-service-view :is(.seller-toolbar label, .rating-field legend, .box-order-panel > label, .review-comment-field) {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.is-service-view .product-grid {
+  gap: clamp(10px, 1.5vw, 18px);
+}
+
+.is-service-view .product-card-body {
+  padding: clamp(12px, 1.6vw, 20px);
+}
+
+.is-service-view .product-card-meta {
+  flex-wrap: wrap;
+}
+
+.is-service-view .product-note {
+  min-height: 0;
+  font-size: 13px;
+}
+
+.is-service-view :is(.product-price, .dialog-price) {
+  color: var(--sand);
+  font-size: 16px;
+}
+
+.is-service-view .small-arrow {
+  width: var(--service-control);
+  height: var(--service-control);
+}
+
+.is-service-view .detail-dialog {
+  border-color: var(--line);
+  border-radius: var(--service-radius);
+  background: var(--bg);
+}
+
+.is-service-view .detail-dialog::backdrop {
+  background: rgba(26, 16, 11, .72);
+}
+
+.is-service-view .dialog-close {
+  width: var(--service-control);
+  height: var(--service-control);
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.is-service-view :is(.dialog-body, .dialog-product-grid) {
+  padding: var(--service-inset);
+}
+
+.is-service-view .dialog-product-grid {
+  background: var(--card);
+}
+
+.is-service-view :is(.product-detail-list > div, .dialog-description) {
+  font-size: 14px;
+}
+
+.is-service-view .dialog-order-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 20px;
+}
+
+.is-service-view .box-service-intro {
+  grid-template-columns: minmax(0, 1fr) minmax(150px, .55fr);
+  align-items: center;
+  gap: var(--service-section);
+  margin-bottom: 27px;
+}
+
+.is-service-view .box-service-intro h1 {
+  margin: 8px 0 12px;
+}
+
+.is-service-view .box-service-intro .inside-box-emblem {
+  width: min(100%, 240px);
+}
+
+.is-service-view .box-service-intro .inside-box-emblem > span {
+  font-family: var(--font-display);
+}
+
+.is-service-view .service-box-grid {
+  width: 100%;
+}
+
+.is-service-view .service-box-option {
+  align-items: stretch;
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.is-service-view .service-box-option h2 {
+  margin: 9px 0;
+  font: 400 clamp(21px, 2.1vw, 27px)/1.15 var(--font-display);
+}
+
+.is-service-view .service-box-option p {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.is-service-view .service-box-option .service-box-note {
+  flex: none;
+  font-size: 12px;
+}
+
+.is-service-view .service-box-option.is-selected {
+  border-color: var(--sand);
+}
+
+.is-service-view .inside-box-choice-meta {
+  font-size: 12px;
+}
+
+.is-service-view .inside-box-choice-meta strong {
+  font-size: 15px;
+}
+
+.is-service-view .box-result-link {
+  margin-top: 10px;
+}
+
+.is-service-view .service-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 18px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.is-service-view .box-service-intro .service-steps {
+  margin: 18px 0 0;
+}
+
+.is-service-view .service-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.is-service-view .service-steps b {
+  width: 25px;
+  height: 25px;
+  border-color: var(--line);
+  color: inherit;
+  font: 700 12px/1 var(--font-body);
+}
+
+.is-service-view .service-steps [aria-current="step"] {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.is-service-view .service-steps [aria-current="step"] b {
+  border-color: var(--sand);
+  background: var(--sand);
+  color: var(--cta-ink);
+}
+
+.is-service-view .box-builder {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+}
+
+.is-service-view .box-builder h1 {
+  font-size: clamp(34px, 4.6vw, 56px);
+}
+
+.is-service-view .box-builder-grid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 24px);
+  padding-top: 0;
+}
+
+.is-service-view :is(.box-builder-summary, .box-order-panel) {
+  padding: var(--service-inset);
+}
+
+.is-service-view .box-builder-summary h2 {
+  margin: 0 0 6px;
+  font-size: clamp(20px, 2vw, 25px);
+}
+
+.is-service-view :is(.box-builder-summary > p, .sealed-reminder p, .demo-transaction-note) {
+  font-size: 13px;
+}
+
+.is-service-view :is(.box-builder-spec, .order-price-line) {
+  border-color: var(--line);
+  color: var(--mute);
+  font-size: 13px;
+}
+
+.is-service-view :is(.box-builder-spec strong, .order-price-line strong, .bundle-saving-note b) {
+  color: var(--sand);
+  font-size: 13px;
+}
+
+.is-service-view .order-price-line .total-price {
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.2;
+}
+
+.is-service-view .allergen-warning {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+}
+
+.is-service-view .box-savings {
+  margin-top: 14px;
+  padding: 4px 12px;
+  border-radius: var(--service-field-radius);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.is-service-view .box-savings summary {
+  min-height: var(--service-control);
+  padding-block: 10px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.is-service-view .box-savings summary strong {
+  margin-left: 5px;
+  color: var(--sand);
+}
+
+.is-service-view .box-savings p {
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.is-service-view .order-status-illustration,
+.is-service-view .order-status-card.is-opened .order-status-illustration {
+  background: var(--sand);
+}
+
+.is-service-view .box-illustration {
+  color: var(--cta-ink);
+  background: var(--hd-paper);
+}
+
+.is-service-view .box-illustration .box-leaf {
+  color: var(--cta-ink);
+}
+
+.is-service-view .published-tests-section {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.is-service-view .published-tests-section > .wrap {
+  width: 100%;
+  padding: 0;
+}
+
+.is-service-view .public-test-empty {
+  padding: var(--service-inset);
+}
+
+.is-service-view .public-test-empty h2 {
+  margin: 0 0 7px;
+  font: 400 clamp(20px, 2.4vw, 28px)/1.2 var(--font-display);
+}
+
+.is-service-view .public-test-empty p {
+  font-size: 14px;
+}
+
+.is-service-view .seller-toolbar {
+  margin-bottom: 0;
+}
+
+.is-service-view .dashboard-section {
+  margin-top: var(--service-section);
+}
+
+/* Section headings use the brand display face. The dashboard's dense labels
+   and user-entered names share the catalog's text face. */
+.is-service-view .seller-shell :is(h3, h4) {
+  font-family: var(--font-body);
+  font-weight: 800;
+}
+
+.is-service-view .seller-section-context {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font: 400 14px/1.6 var(--font-body);
+}
+
+.is-service-view .seller-section-context strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.is-service-view .site-footer {
+  min-height: 76px;
+  padding: 14px max(var(--service-gutter), (100% - var(--service-width)) / 2);
+  border-color: var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.is-service-view .site-footer p {
+  color: var(--mute);
+  font-size: 13px;
+}
+
+@media (min-width: 1050px) {
+  .is-service-view .seller-service-intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .is-service-view .seller-service-intro .service-intro-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
+
+@media (max-width: 699px) {
+  .is-service-view .service-mobile-menu {
+    display: block;
+    margin-top: 12px;
+  }
+
+  .is-service-view .service-mobile-menu summary {
+    width: fit-content;
+    min-height: var(--service-control);
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--service-field-radius);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .is-service-view .service-mobile-menu .inside-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px 15px;
+    padding: 8px 12px 0;
+  }
+
+  .is-service-view > :is(.page-shell, .seller-shell) {
+    padding-top: 22px;
+  }
+
+  .is-service-view .box-service-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(84px, .44fr);
+    gap: 12px;
+  }
+
+  .is-service-view .box-service-intro .inside-box-emblem > span {
+    width: 37px;
+    height: 37px;
+    font-size: 17px;
+  }
+
+  .is-service-view .box-service-intro .inside-box-emblem > span small {
+    font-size: 6px;
+  }
+
+  .is-service-view .box-builder-grid,
+  .is-service-view .dialog-order-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .is-service-view .service-steps {
+    gap: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .is-service-view .box-service-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .is-service-view .box-service-intro .inside-box-emblem {
+    display: none;
+  }
+}
