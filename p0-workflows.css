@@ -276,6 +276,9 @@
 .reaction-count-grid strong { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
 .reaction-analytics-note { margin: 10px 0 0; color: var(--mute); font-size: 11px; line-height: 1.55; }
 .signal-card > strong { overflow-wrap: anywhere; }
+#app:not(.is-consumer-home) .signal-card .signal-basis { margin-top: 8px; color: var(--mute); font-size: 12px; }
+#app:not(.is-consumer-home) .plan-brand-card .copy-draft p { color: var(--ink); font-size: 15px; line-height: 1.55; }
+#app:not(.is-consumer-home) .plan-brand-card .copy-draft small { display: block; margin-top: 8px; color: var(--mute); font-size: 12px; line-height: 1.5; }
 
 @media (max-width: 1050px) {
   .metric-grid-p0 { grid-template-columns: repeat(3,minmax(0,1fr)); }

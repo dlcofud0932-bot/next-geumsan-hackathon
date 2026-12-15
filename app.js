@@ -300,7 +300,7 @@
       const similar = likedProductSimilarity(product);
       if (similar) {
         score += 2;
-        reasons.push(`따봉한 ${similar.product.name}과 ${similar.traits.join("·")} 특성이 비슷해요`);
+        reasons.push(`따봉한 ${window.HerbPlanner.withJosa(similar.product.name, "과", "와")} ${similar.traits.join("·")} 특성이 비슷해요`);
       }
     }
     const tasteMatches = (profile.tastes || []).filter((taste) => text.includes(String(taste).toLocaleLowerCase("ko-KR")));
@@ -475,6 +475,30 @@
     return selected;
   }
 
+  /* 기본 발견 박스의 랜덤 3개를 고를 때 쓰는 가중치: 비추 0.5, 직전 박스 상품 0.5(겹치면 0.25) */
+  function randomFillWeight(product, reactionMap, recentBasicProductIds) {
+    let weight = 1;
+    if (reactionMap.get(product.id)?.reaction === "dislike") weight *= 0.5;
+    if (recentBasicProductIds.has(product.id)) weight *= 0.5;
+    return weight;
+  }
+
+  /* 시연용: 개발자 콘솔에서 herbScores()를 실행하면 평가 전후의 점수와 가중치를 비교할 수 있다. 화면에는 표시하지 않는다. */
+  window.herbScores = () => {
+    const profile = state.tasteProfile || profileDefaults();
+    const active = activeLatestReactions().length > 0;
+    const reactionMap = active ? latestReactionsByProduct() : new Map();
+    const recent = active ? latestBasicBoxProductIds() : new Set();
+    const rows = productsAllowedByProfile().map((product) => {
+      const base = scoreProduct(product, profile).score;
+      const recommended = scoreProduct(product, profile, { personalize: true }).score;
+      const box = scoreProduct(product, profile, { personalize: active, penalizeRecentBasic: active }).score;
+      return { 상품: product.name, "기존 점수": base, "평가 반영": recommended - base, "직전 박스 감점": box - recommended, "박스 점수": box, "추천 점수": recommended, "랜덤 가중치": randomFillWeight(product, reactionMap, recent) };
+    });
+    console.table(rows);
+    return rows;
+  };
+
   function chooseProfileAnchor(products, options = {}) {
     if (!products.length) return null;
     const ranked = products.map((product) => ({ product, score: scoreProduct(product, state.tasteProfile || profileDefaults(), options).score }));
@@ -532,12 +556,7 @@
         const remaining = drawPool.filter((product) => product.id !== profileAnchor?.id);
         const randomCount = BOX_ITEMS - (profileAnchor ? 1 : 0);
         const randomFill = hasReactionHistory
-          ? weightedSample(remaining, randomCount, (product) => {
-              let weight = 1;
-              if (reactionMap.get(product.id)?.reaction === "dislike") weight *= 0.5;
-              if (recentBasicProductIds.has(product.id)) weight *= 0.5;
-              return weight;
-            })
+          ? weightedSample(remaining, randomCount, (product) => randomFillWeight(product, reactionMap, recentBasicProductIds))
           : randomSample(remaining, randomCount);
         chosen = [...(profileAnchor ? [profileAnchor] : []), ...randomFill];
       }
@@ -1670,9 +1689,18 @@
   }
 
   function textSignals(reviews) {
-    const { positive, concerns, count } = window.HerbPlanner.splitFeedback(reviews);
+    const { positive, concerns, count, sources } = window.HerbPlanner.splitFeedback(reviews);
     if (!count) return null;
-    return { positive, concerns };
+    return { positive, concerns, sources };
+  }
+
+  /* 실제 의견 한 건과 활용 방향, 근거(건수·출처)를 함께 보여준다. */
+  function renderOpinion(opinions, sources, direction, kind) {
+    const origin = sources[0] === "organizer" ? "주최 측 가상 후기" : "서비스 시연 평가";
+    const basis = opinions.length === 1
+      ? `소비자 한 명이 남긴 ${kind} 의견이에요. 전체 소비자의 공통 반응은 아니에요.`
+      : `${kind} 의견 ${opinions.length}건 중 하나예요.`;
+    return `<strong>“${escapeHtml(opinions[0])}”</strong><p><b>활용 방향</b> ${escapeHtml(direction(opinions[0]))}</p><p class="signal-basis">${basis} 출처 · ${origin}</p>`;
   }
 
   function renderSignalCards(reviews, reactions) {
@@ -1695,7 +1723,7 @@
     const text = textSignals(reviews);
     let keepBlock;
     if (text?.positive.length) {
-      keepBlock = `<strong>“${escapeHtml(text.positive[0])}”</strong><p>실제 긍정 의견 ${text.positive.length}건 중 한 의견입니다. 소비자 표현을 유지할 점 검토에 참고하세요.</p>`;
+      keepBlock = renderOpinion(text.positive, text.sources.positive, window.HerbPlanner.keepDirection, "긍정");
     } else if (!dimensions.length) {
       keepBlock = counts.like
         ? `<strong>따봉 ${counts.like}건</strong><p>선호 신호는 있지만 따봉만으로 구체적인 만족 이유를 알 수는 없어요.</p>`
@@ -1710,7 +1738,7 @@
 
     let improveBlock;
     if (text?.concerns.length) {
-      improveBlock = `<strong>“${escapeHtml(text.concerns[0])}”</strong><p>실제 개선 의견 ${text.concerns.length}건 중 한 의견입니다. 원인을 확인한 뒤 개선 여부를 검토해 주세요.</p>`;
+      improveBlock = renderOpinion(text.concerns, text.sources.concerns, window.HerbPlanner.improveDirection, "개선");
     } else if (!dimensions.length) {
       improveBlock = counts.dislike
         ? `<strong>비추 ${counts.dislike}건</strong><p>비추 반응만으로는 맛·향 중 어떤 이유인지 알 수 없습니다. 상세 평가에서 원인을 확인해 주세요.</p>`
@@ -1778,7 +1806,7 @@
           <article class="plan-result-card"><span class="plan-card-label">NEW PRODUCT · IDEA</span><h4>${escapeHtml(output.newProductConcept.name)}</h4><p>${escapeHtml(output.newProductConcept.description)}</p><span class="plan-status-tag">${escapeHtml(output.newProductConcept.status)}</span></article>
           <article class="plan-result-card"><span class="plan-card-label">TARGET CUSTOMER</span><h4>${escapeHtml(output.targetCustomer.description)}</h4><p>${escapeHtml(output.targetCustomer.status)}</p></article>
           <article class="plan-result-card plan-brand-card"><span class="plan-card-label">BRAND CONCEPT</span><h4>${escapeHtml(output.brand.concept)}</h4><div class="name-candidates">${output.brand.nameCandidates.map((name) => `<span>${escapeHtml(name)}</span>`).join("")}</div></article>
-          <article class="plan-result-card plan-brand-card"><span class="plan-card-label">PRODUCT & BRAND STORY</span><h4>브랜드 이야기 초안</h4><p>${escapeHtml(output.brand.story)}</p><div class="copy-draft"><span>상품 소개 문안</span><p>${escapeHtml(output.brand.productCopy)}</p></div></article>
+          <article class="plan-result-card plan-brand-card"><span class="plan-card-label">PRODUCT & BRAND STORY</span><h4>브랜드 이야기 초안</h4><p>${escapeHtml(output.brand.story)}</p><div class="copy-draft"><span>상품 소개 문안</span><p>${escapeHtml(output.brand.productCopy)}</p><small>${escapeHtml(output.brand.copyBasis)}</small></div></article>
         </div>
         <p class="plan-disclaimer">${escapeHtml(output.disclaimer)}</p>
         <details class="schema-details"><summary>AI 연결용 요청·응답 데이터 구조 보기</summary><div class="schema-columns"><div><h4>요청 데이터</h4><pre>${jsonRequest}</pre></div><div><h4>응답 데이터</h4><pre>${jsonResponse}</pre></div></div></details>
