@@ -22,6 +22,17 @@
 .recommended-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 0 14px 14px; }
 .recommended-actions .button { min-height: 41px; padding-inline: 9px; font-size: 11px; }
 
+.box-recommendations-section { margin-top: 28px; padding: clamp(18px,3vw,30px); border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb,var(--card) 72%,transparent); }
+.box-recommendations-section .section-heading { margin-bottom: 20px; }
+.box-recommendation-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.box-recommend-card { display: grid; grid-template-rows: auto auto 1fr auto; gap: 9px; min-width: 0; min-height: 205px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); box-shadow: var(--shadow-sm); }
+.box-recommend-card h3 { margin: 2px 0 0; color: var(--ink); font: 400 22px/1.2 var(--font-display); }
+.box-recommend-card p { margin: 0; color: var(--mute); font-size: 11px; line-height: 1.6; }
+.box-recommend-card .button { width: 100%; min-height: 42px; padding-inline: 10px; font-size: 10px; }
+.box-recommend-test { border-color: color-mix(in srgb,var(--leaf) 45%,var(--line)); background: color-mix(in srgb,var(--leaf) 7%,var(--card)); }
+.box-recommend-test .eyebrow { color: var(--leaf); }
+.box-recommend-test.is-unavailable { opacity: .8; }
+
 .explore-shell { padding-top: 34px; }
 .explore-intro { max-width: 850px; padding: 28px 0 36px; }
 .explore-intro h1 { font-size: clamp(38px,5.8vw,64px); }
@@ -245,7 +256,9 @@
 @media (max-width: 560px) {
   .reference-site-header .reference-nav-link[data-view="explore"] { display: none; }
   .explore-shell { padding-top: 27px; }
-  .taste-test-section, .recommendations-section, .herbgo-panel { margin-top: 18px; padding: 15px; border-radius: 13px; }
+  .taste-test-section, .recommendations-section, .box-recommendations-section, .herbgo-panel { margin-top: 18px; padding: 15px; border-radius: 13px; }
+  .box-recommendation-grid { grid-template-columns: 1fr; gap: 9px; }
+  .box-recommend-card { min-height: 0; padding: 14px; }
   .taste-test-section .section-heading { display: grid; }
   .taste-choice-options { gap: 6px; }
   .taste-choice span { min-height: 38px; padding-inline: 10px; font-size: 10px; }
