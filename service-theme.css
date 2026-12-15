@@ -952,7 +952,20 @@
 }
 
 .is-service-view .seller-check-label {
+  align-items: center;
   padding-block: 8px;
+}
+
+.is-service-view .rating-bar-row {
+  grid-template-columns: minmax(118px, max-content) minmax(0, 1fr) 35px;
+}
+
+.is-service-view .rating-bar-label :is(span, strong) {
+  white-space: nowrap;
+}
+
+.is-service-view .planning-intro em {
+  font-style: normal;
 }
 
 .is-service-view .seller-check-label input {
@@ -997,6 +1010,10 @@
 
   .is-service-view > :is(.page-shell, .seller-shell) {
     padding-top: 22px;
+  }
+
+  .is-service-view .dashboard-section .section-heading {
+    align-items: flex-start;
   }
 
   .is-service-view .box-service-intro {

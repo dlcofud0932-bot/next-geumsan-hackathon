@@ -511,7 +511,7 @@
           <h3 id="birth-result-title">${escapeHtml(herb.name)}</h3>
           <p class="birth-result-subtitle">${escapeHtml(herb.characterTitle)} · ${escapeHtml(herb.kind || "약초")}</p>
           <div class="chips" aria-label="맛과 향 정보">${tastes.map((taste) => `<span class="chip">${escapeHtml(taste)}</span>`).join("")}</div>
-          <div class="why"><b>선정 이유</b><span>${escapeHtml(herb.reason)}</span></div>
+          <div class="why"><b>선정 이유</b><span>${escapeHtml(herb.monthReasons?.[month] || herb.reason)}</span></div>
           <p class="birth-product-line">관련 상품 · <b>${product ? escapeHtml(product.name) : "연결 상품 없음"}</b> <span>${product ? money(product.price) : ""}</span></p>
           <div class="birth-result-actions">
             <button class="inside-btn" type="button" data-action="scroll-to" data-target="shop">관련 상품 보기</button>
@@ -524,13 +524,17 @@
       </article>`;
   }
 
+  /* 같은 포장 사진을 쓰는 상품도 구분되도록 원료 약초를 작게 보여준다. */
+  function renderHerbPhoto(herb) {
+    return `<img class="inside-product-herb-photo" src="${herbImage(herb, true)}" width="280" height="280" alt="" loading="lazy" />`;
+  }
+
   function renderCatalogCard(product, birthHerb, showBuy = true) {
     const herb = getHerb(product.herbId) || birthHerb || DATA.herbs[0];
-    const herbPhoto = state.view === "discover" ? `<img class="inside-product-herb-photo" src="${herbImage(herb, true)}" width="280" height="280" alt="" loading="lazy" />` : "";
     const isBirthMatch = birthHerb && (product.herbId === birthHerb.id || (product.herbIds || []).includes(birthHerb.id));
     return `
       <article class="inside-product-card">
-        <div class="inside-product-visual"><button class="inside-product-image" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 보기"><img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} 시연 이미지" loading="lazy" /></button>${isBirthMatch ? '<span class="inside-product-tag">탄생 약초와 연결</span>' : ""}<span class="inside-product-format">${escapeHtml(product.format)}</span>${herbPhoto}</div>
+        <div class="inside-product-visual"><button class="inside-product-image" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 보기"><img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} 시연 이미지" loading="lazy" /></button>${isBirthMatch ? '<span class="inside-product-tag">탄생 약초와 연결</span>' : ""}<span class="inside-product-format">${escapeHtml(product.format)}</span>${renderHerbPhoto(herb)}</div>
         <div class="inside-product-copy"><span class="inside-product-herb">${escapeHtml(herb.name)} · ${escapeHtml(product.unit || product.format)}</span><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(product.flavor)}</p><div><strong>${money(product.price)}</strong><small>시연 예시 가격</small></div></div>
         <div class="inside-product-actions"><button class="inside-product-detail" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}">상품 정보</button>${showBuy ? `<button class="inside-product-buy" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${hasPurchasedProduct(product.id) ? "다시 구매" : "모의 구매"}</button>` : ""}</div>
       </article>`;
@@ -751,9 +755,9 @@
             <article class="recommended-product-card">
               <div class="recommended-rank">0${index + 1}</div>
               <button class="recommended-image" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 보기">
-                <img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} · 시연 상품 이미지" loading="lazy" />
+                <img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} · 시연 상품 이미지" loading="lazy" />${renderHerbPhoto(herb)}
               </button>
-              <div class="recommended-copy"><span class="eyebrow">${escapeHtml(herb.name)} · ${escapeHtml(product.format)}</span><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(explanation)}</p><span class="recommend-score">취향 조건 ${score}점</span><strong>${money(product.price)} <small>시연가</small></strong></div>
+              <div class="recommended-copy"><span class="eyebrow">${escapeHtml(herb.name)} · ${escapeHtml(product.format)}</span><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(explanation)}</p><span class="recommend-score">${score > 0 ? `취향 조건 ${score}점` : "함께 둘러보기"}</span><strong>${money(product.price)} <small>시연가</small></strong></div>
               <div class="recommended-actions"><button class="button button-outline" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}">상품 정보</button><button class="button button-dark" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${state.orders.some((order) => order.productId === product.id || (order.boxes || []).some((box) => (box.productIds || []).includes(product.id))) ? "다시 구매" : "시연 구매"}</button></div>
             </article>`;
         }).join("")}
@@ -828,7 +832,7 @@
     }
     const heading = compact
       ? '<div class="section-heading"><h2 id="published-tests-title">공개된 결과</h2></div>'
-      : '<div class="section-heading"><div><span class="eyebrow">REV-08 · REV-09</span><h2 id="published-tests-title">소비자 의견이 반영된 약초 상품</h2><p>테스트 결과와 사업주가 등록한 개선 내용을 공개합니다.</p></div><span class="section-index">결과는 사업주 등록 기준</span></div>';
+      : '<div class="section-heading"><div><span class="eyebrow">신제품 테스트</span><h2 id="published-tests-title">소비자 의견이 반영된 약초 상품</h2><p>테스트 결과와 사업주가 등록한 개선 내용을 공개합니다.</p></div><span class="section-index">결과는 사업주 등록 기준</span></div>';
     return `
       <section class="published-tests-section" id="test-results" aria-labelledby="published-tests-title">
         <div class="wrap">${heading}
@@ -1204,16 +1208,9 @@
   }
 
   function textSignals(reviews) {
-    const texts = reviews.flatMap((review) => [review.likes, review.improvements, review.text].map((value) => String(value || "").trim())).filter(Boolean);
-    if (!texts.length) return null;
-    const positiveWords = ["깔끔", "은은", "향긋", "부드럽", "간편", "좋", "고소", "만족", "괜찮"];
-    const concernWords = ["아쉽", "쓰다", "쓴맛", "강하다", "부담", "불편", "비싸", "가격", "개선", "줄여", "늘려"];
-    const countWords = (words) => words
-      .map((word) => ({ word, count: texts.reduce((count, text) => count + (text.includes(word) ? 1 : 0), 0) }))
-      .filter((item) => item.count > 0)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 3);
-    return { positive: countWords(positiveWords), concerns: countWords(concernWords), count: texts.length };
+    const { positive, concerns, count } = window.HerbPlanner.splitFeedback(reviews);
+    if (!count) return null;
+    return { positive: window.HerbPlanner.findKeywords(positive, "positive"), concerns: window.HerbPlanner.findKeywords(concerns, "concerns"), count };
   }
 
   function renderSignalCards(reviews) {
@@ -1228,11 +1225,12 @@
     ].filter((item) => Number.isFinite(item.value));
     const strongest = [...dimensions].sort((a, b) => b.value - a.value)[0];
     const lowest = [...dimensions].sort((a, b) => a.value - b.value)[0];
+    const tied = strongest && strongest.value.toFixed(1) === lowest.value.toFixed(1);
     const text = textSignals(reviews);
     return `
       <div class="signal-grid">
-        <article class="signal-card signal-positive"><span class="signal-label">주요 선호 신호 · 가장 높은 평균</span><strong>${strongest ? `${strongest.label} ${strongest.value.toFixed(1)} / 5` : "평가 자료 부족"}</strong><p>${reviews.length}건의 구조화된 평가에서 확인된 가장 높은 항목입니다. 추가 응답으로 경향을 확인해 주세요.</p></article>
-        <article class="signal-card signal-watch"><span class="signal-label">개선 검토 신호 · 가장 낮은 평균</span><strong>${lowest ? `${lowest.label} ${lowest.value.toFixed(1)} / 5` : "평가 자료 부족"}</strong><p>${lowest && lowest.value <= 2.5 ? "낮은 점수로 기록됐습니다. 원인 확인을 위한 추가 시식이 필요합니다." : "현재 최저 점수 항목입니다. 불만으로 단정하지 말고 추가 평가로 확인해 주세요."}</p></article>
+        <article class="signal-card signal-positive"><span class="signal-label">주요 선호 신호 · 가장 높은 평균</span><strong>${strongest ? `${tied ? dimensions.map((item) => item.label).join("·") : strongest.label} ${strongest.value.toFixed(1)} / 5` : "평가 자료 부족"}</strong><p>${tied ? `${reviews.length}건의 평가에서 항목별 평균이 같습니다. 추가 응답으로 경향을 확인해 주세요.` : `${reviews.length}건의 구조화된 평가에서 확인된 가장 높은 항목입니다. 추가 응답으로 경향을 확인해 주세요.`}</p></article>
+        <article class="signal-card signal-watch"><span class="signal-label">개선 검토 신호 · 가장 낮은 평균</span><strong>${!lowest ? "평가 자료 부족" : tied ? "항목별 차이 없음" : `${lowest.label} ${lowest.value.toFixed(1)} / 5`}</strong><p>${tied && lowest.value > 2.5 ? "맛과 향의 점수가 같아 먼저 개선할 항목을 가릴 수 없습니다. 평가를 더 모아 주세요." : lowest && lowest.value <= 2.5 ? "낮은 점수로 기록됐습니다. 원인 확인을 위한 추가 시식이 필요합니다." : "현재 최저 점수 항목입니다. 불만으로 단정하지 말고 추가 평가로 확인해 주세요."}</p></article>
         <article class="signal-card signal-quote"><span class="signal-label">후기 원문 키워드</span>${text ? `<strong>${text.positive.length ? text.positive.map((item) => `#${escapeHtml(item.word)}`).join(" ") : "선호 키워드 없음"}</strong><p>${text.concerns.length ? `개선 검토: ${text.concerns.map((item) => `#${escapeHtml(item.word)}`).join(" ")}` : `${text.count}건의 후기 원문을 규칙 기반으로 살펴봤습니다.`}</p>` : `<strong>원문 후기 자료 대기</strong><p>현재 서비스 평가는 별점 항목만 받습니다. 후기 원문이 연결되기 전까지 키워드 요약은 생성하지 않습니다.</p>`}</article>
       </div>`;
   }
@@ -1362,6 +1360,7 @@
     const purchaseIntent = average(reviews, "purchaseIntent");
     const packageRating = average(reviews, "packageRating");
     const expectedPrice = priceResponseStats(reviews).median;
+    const ratedCount = (key) => reviews.filter((review) => average([review], key) !== null).length;
     const targetType = target.type === "herb" ? "약초별 통합" : "상품별 반응";
     return `
       <main class="seller-shell">
@@ -1391,7 +1390,7 @@
           </div>
           <div class="analytics-grid">
             <article class="analytics-card rating-analytics"><div class="analytics-card-heading"><h3>맛과 향에 대한 평가</h3><span class="sample-count">${reviewCount}건</span></div>
-              ${reviewCount ? `<div class="rating-bars">${renderRatingBar("맛", taste, reviewCount)}${renderRatingBar("향", aroma, reviewCount)}${renderRatingBar("패키지", packageRating, reviewCount)}${renderRatingBar("만족도", satisfaction, reviewCount)}${renderRatingBar("구매 의향", purchaseIntent, reviewCount)}${renderRatingBar("재구매 의향", repurchase, reviewCount)}</div>` : `<div class="no-rating-data"><span>—</span><p>평가 데이터가 없어 차트를 표시하지 않습니다.</p></div>`}
+              ${reviewCount ? `<div class="rating-bars">${renderRatingBar("맛", taste, ratedCount("taste"))}${renderRatingBar("향", aroma, ratedCount("aroma"))}${renderRatingBar("패키지", packageRating, ratedCount("packageRating"))}${renderRatingBar("만족도", satisfaction, ratedCount("satisfaction"))}${renderRatingBar("구매 의향", purchaseIntent, ratedCount("purchaseIntent"))}${renderRatingBar("재구매 의향", repurchase, ratedCount("repurchaseIntent"))}</div>` : `<div class="no-rating-data"><span>—</span><p>평가 데이터가 없어 차트를 표시하지 않습니다.</p></div>`}
             </article>
             <article class="analytics-card price-analytics"><div class="analytics-card-heading"><h3>희망 구매 가격</h3></div>${renderPriceAnalysis(reviews)}</article>
             <article class="analytics-card source-analytics"><div class="analytics-card-heading"><h3>분석 데이터 출처</h3><span class="source-lock">출처 분리</span></div>${renderSourceCards(reviews)}</article>
@@ -1442,7 +1441,7 @@
     const footerNav = state.view === "seller" ? "" : `
       <nav class="footer-nav" aria-label="하단 메뉴">
         <button class="text-button" type="button" data-action="navigate" data-view="seller">사업주</button>
-        <a class="text-button" href="/herb/">약초GO</a>
+        <button class="text-button" type="button" data-action="navigate" data-view="taste" data-target="herb-go">약초GO</button>
       </nav>`;
     if (state.view === "discover") {
       return `
@@ -1469,7 +1468,10 @@
       "test-results": renderTestResults,
       seller: renderSeller,
     }[state.view]();
-    ROOT.innerHTML = `${renderHeader()}${body}${renderFooter()}${renderDetailDialog()}${state.notice ? `<div class="toast-message" role="status">${escapeHtml(state.notice)}</div>` : ""}${state.storageWarning ? `<div class="toast-message" role="status">브라우저 저장에 실패했습니다. 이 탭을 닫으면 시연 데이터가 사라질 수 있습니다.</div>` : ""}`;
+    ROOT.innerHTML = `${renderHeader()}${body}${renderFooter()}${renderDetailDialog()}${state.notice ? `<div class="toast-message" data-toast role="status">${escapeHtml(state.notice)}</div>` : ""}${state.storageWarning ? `<div class="toast-message" role="status">브라우저 저장에 실패했습니다. 이 탭을 닫으면 시연 데이터가 사라질 수 있습니다.</div>` : ""}`;
+    /* 안내는 읽을 시간만큼 보여준 뒤 스스로 사라진다. */
+    const toast = ROOT.querySelector("[data-toast]");
+    if (toast) window.setTimeout(() => toast.remove(), 3500 + state.notice.length * 60);
     state.notice = "";
     ROOT.classList.toggle("is-consumer-home", isHome);
     ROOT.classList.toggle("is-service-view", !isHome);
@@ -1929,7 +1931,7 @@
       } else {
         const found = randomSample(candidates, 1)[0];
         state.herbGo = { discoveredHerbIds: [...foundIds, found.id], lastHerbId: found.id };
-        state.notice = `${found.name}을(를) 약초 도감에 기록했어요.`;
+        state.notice = `${window.HerbPlanner.withJosa(found.name, "을", "를")} 약초 도감에 기록했어요.`;
         storeValue("herbGo", state.herbGo);
       }
       renderApp();
