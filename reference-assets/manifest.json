@@ -1,0 +1,16 @@
+{
+  "cup": "/reference-assets/cup.webp",
+  "cup-s": "/reference-assets/cup-s.webp",
+  "flatlay": "/reference-assets/flatlay.webp",
+  "flatlay-s": "/reference-assets/flatlay-s.webp",
+  "box": "/reference-assets/box.webp",
+  "box-s": "/reference-assets/box-s.webp",
+  "pouch": "/reference-assets/pouch.webp",
+  "pouch-s": "/reference-assets/pouch-s.webp",
+  "bottle": "/reference-assets/bottle.webp",
+  "bottle-s": "/reference-assets/bottle-s.webp",
+  "dig": "/reference-assets/dig.webp",
+  "dig-s": "/reference-assets/dig-s.webp",
+  "valley": "/reference-assets/valley.webp",
+  "valley-s": "/reference-assets/valley-s.webp"
+}
