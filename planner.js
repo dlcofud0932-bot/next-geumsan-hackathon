@@ -1,5 +1,54 @@
 /* AI API 연결 전까지 사용하는 규칙 기반 시연 처리기입니다. */
 (function () {
+  /* 후기에서 찾을 표현. [화면에 보일 이름, 본문에서 찾을 어간들] */
+  const KEYWORDS = {
+    positive: [
+      ["깔끔함", ["깔끔"]], ["은은함", ["은은"]], ["향긋함", ["향긋"]], ["부드러움", ["부드럽", "부드러"]], ["간편함", ["간편"]],
+      ["고소함", ["고소"]], ["만족", ["만족"]], ["괜찮음", ["괜찮"]], ["좋음", ["좋"]],
+    ],
+    concerns: [
+      ["아쉬움", ["아쉽", "아쉬"]], ["쓴맛", ["쓴맛", "쓴 맛", "쓰다", "씁쓸"]], ["너무 강함", ["강하"]], ["더 연하게", ["연하"]], ["더 진하게", ["진하"]],
+      ["부담", ["부담"]], ["불편", ["불편"]], ["가격", ["가격", "비싸", "비쌉"]], ["개선", ["개선"]], ["줄이기", ["줄여", "줄이"]], ["늘리기", ["늘려", "늘리"]],
+    ],
+  };
+
+  function findKeywords(texts, kind, limit = 3) {
+    return KEYWORDS[kind]
+      .map(([word, stems]) => ({ word, count: texts.filter((text) => stems.some((stem) => text.includes(stem))).length }))
+      .filter((entry) => entry.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit);
+  }
+
+  /* 좋았던 점과 개선 의견을 나눠 적은 후기는 나눠서, 한 문장으로 온 후기는 양쪽에서 살펴본다. */
+  function splitFeedback(reviews) {
+    const clean = (value) => String(value || "").trim();
+    const positive = [];
+    const concerns = [];
+    let count = 0;
+    reviews.forEach((review) => {
+      const likes = clean(review.likes);
+      const improvements = clean(review.improvements);
+      const text = clean(review.text);
+      if (!likes && !improvements && !text) return;
+      count += 1;
+      if (likes || improvements) {
+        if (likes) positive.push(likes);
+        if (improvements) concerns.push(improvements);
+      } else {
+        positive.push(text);
+        concerns.push(text);
+      }
+    });
+    return { positive, concerns, count };
+  }
+
+  /* 받침에 맞는 조사: withJosa("쑥", "을", "를") → "쑥을" */
+  function withJosa(word, closed, open) {
+    const code = String(word).trim().slice(-1).charCodeAt(0) - 0xac00;
+    return `${word}${code >= 0 && code <= 11171 && code % 28 ? closed : open}`;
+  }
+
   const DIMENSIONS = ["taste", "aroma", "packageRating", "satisfaction", "purchaseIntent", "repurchaseIntent"];
 
   function average(values) {
@@ -18,25 +67,17 @@
     const prices = reviews.map((review) => Number(review.expectedPrice)).filter((value) => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
     result.priceResponse = {
       count: prices.length,
-      median: prices.length ? prices[Math.floor(prices.length / 2)] : null,
+      median: prices.length ? (prices[Math.floor((prices.length - 1) / 2)] + prices[Math.floor(prices.length / 2)]) / 2 : null,
       distribution: [...new Set(prices)].map((price) => ({ price, count: prices.filter((value) => value === price).length })),
     };
-    const positive = reviews.map((review) => String(review.likes || "").trim()).filter(Boolean);
-    const concerns = reviews.map((review) => String(review.improvements || "").trim()).filter(Boolean);
-    const positiveWords = ["깔끔", "은은", "향긋", "부드럽", "간편", "좋", "고소", "만족"];
-    const concernWords = ["아쉽", "쓰다", "쓴맛", "강하다", "부담", "불편", "비싸", "가격", "개선", "줄여", "늘려"];
-    const keywordCounts = (texts, words) => words
-      .map((word) => ({ word, count: texts.filter((text) => text.includes(word)).length }))
-      .filter((entry) => entry.count > 0)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
+    const split = splitFeedback(reviews);
     result.feedback = {
-      positiveCount: positive.length,
-      concernCount: concerns.length,
-      positiveKeywords: keywordCounts(positive, positiveWords),
-      concernKeywords: keywordCounts(concerns, concernWords),
-      positiveExamples: positive.slice(0, 2),
-      concernExamples: concerns.slice(0, 2),
+      positiveCount: split.positive.length,
+      concernCount: split.concerns.length,
+      positiveKeywords: findKeywords(split.positive, "positive", 5),
+      concernKeywords: findKeywords(split.concerns, "concerns", 5),
+      positiveExamples: split.positive.slice(0, 2),
+      concernExamples: split.concerns.slice(0, 2),
     };
     return result;
   }
@@ -191,10 +232,10 @@
       brand: {
         nameCandidates,
         concept: `금산 약초를 일상의 새로운 맛 경험으로 소개하는 ${herbName} 브랜드 방향`,
-        story: `${productName}을 통해 ${herbName} 가공품을 가볍게 발견하는 경험을 제안합니다. 원산지, 생산자, 재배 과정에 관한 실제 정보가 확인되기 전까지 해당 사실은 이야기 문안에 넣지 않습니다.`,
+        story: `${withJosa(productName, "을", "를")} 통해 ${herbName} 가공품을 가볍게 발견하는 경험을 제안합니다. 원산지, 생산자, 재배 과정에 관한 실제 정보가 확인되기 전까지 해당 사실은 이야기 문안에 넣지 않습니다.`,
         productCopy: feedback.positiveExamples?.length
-          ? `${productName} — ${herbName}를 활용한 ${format} 시연 상품입니다. 체험 의견: “${feedback.positiveExamples[0]}” 상품 정보와 대조한 뒤 소개 문구를 확정해 주세요.`
-          : `${productName} — ${herbName}를 활용한 ${format} 시연 상품입니다. 상품 정보와 원재료 표시는 실제 자료 확인 후 확정해 주세요.`,
+          ? `${productName} — ${withJosa(herbName, "을", "를")} 활용한 ${format} 시연 상품입니다. 체험 의견: “${feedback.positiveExamples[0]}” 상품 정보와 대조한 뒤 소개 문구를 확정해 주세요.`
+          : `${productName} — ${withJosa(herbName, "을", "를")} 활용한 ${format} 시연 상품입니다. 상품 정보와 원재료 표시는 실제 자료 확인 후 확정해 주세요.`,
       },
       disclaimer: "기획 검토를 위한 규칙 기반 시연 결과입니다. 실제 AI API를 호출하지 않았으며, 제조 가능성·시장성·표시 광고 적합성을 보장하지 않습니다.",
     };
@@ -203,5 +244,8 @@
   window.HerbPlanner = {
     createRequest,
     createDemoResponse,
+    findKeywords,
+    splitFeedback,
+    withJosa,
   };
 })();

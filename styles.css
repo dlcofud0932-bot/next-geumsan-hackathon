@@ -89,7 +89,7 @@ p { color: var(--muted); }
 .footer-mark { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #aeb9a5; border-radius: 50%; color: #607558; font: 600 8px/1 var(--font-body); }
 .site-footer > p, .footer-demo { margin: 0; color: #7d8678; font-size: 9px; }
 .footer-demo { font: 600 8px/1.4 var(--font-body); letter-spacing: .05em; }
-.toast-message { position: fixed; z-index: 80; right: 18px; bottom: 18px; max-width: min(430px,calc(100vw - 36px)); padding: 12px 15px; border: 1px solid #e5d6c1; border-radius: 9px; background: #fff8ea; color: #725d3d; box-shadow: var(--shadow-md); font-size: 11px; }
+.toast-message { pointer-events: none; position: fixed; z-index: 80; right: 18px; bottom: 18px; max-width: min(430px,calc(100vw - 36px)); padding: 12px 15px; border: 1px solid #e5d6c1; border-radius: 9px; background: #fff8ea; color: #725d3d; box-shadow: var(--shadow-md); font-size: 11px; }
 
 @media (max-width: 760px) {
   .header-inner { width: calc(100% - 30px); gap: 12px; }
