@@ -20,7 +20,23 @@
       .slice(0, limit);
   }
 
-  /* 좋았던 점과 개선 의견을 나눠 적은 후기는 나눠서, 한 문장으로 온 후기는 양쪽에서 살펴본다. */
+  const LIKED = /좋(?!겠|지 ?않)|만족(?!스럽지)|깔끔|은은|향긋|부드러|부드럽|고소|구수|달콤|간편|(?<!불)편하|(?<!불)편해|맛있(?!지 ?않)|괜찮|추천|부담 ?없|상쾌|시원/g;
+  const DISLIKED = /좋지 ?않|맛있지 ?않|만족스럽지|아쉽|아쉬|강해|강하|강한|비싸|비쌉|불편|별로|싫|밍밍|싱거|싱겁|부담(?! ?없)|쓴맛|씁쓸|써요|텁텁|떫|약해|약하|부족|실망|어려|적어요/g;
+  const WISHED = /좋겠|했으면|였으면|았으면|었으면|바라|바랍/;
+
+  /* 한 문장으로 온 후기를 "지만·는데" 앞뒤로 나눠 좋았던 부분과 아쉬운 부분을 가른다. 어느 쪽인지 알 수 없으면 넣지 않는다. */
+  function splitOpinion(text) {
+    const parts = text.split(/(?<=지만|는데|은데|[.!?])[,\s]+|\n+/).map((part) => part.trim()).filter(Boolean);
+    return parts.flatMap((part, index) => {
+      const last = (pattern) => [...part.matchAll(pattern)].pop()?.index ?? -1;
+      const liked = last(LIKED);
+      const notBad = /(?:쓰|강하|불편하|비싸|부담스럽|떫|텁텁하)지 ?않/.test(part);
+      const kind = WISHED.test(part) || (!notBad && last(DISLIKED) > liked) ? "concerns" : notBad || liked >= 0 ? "positive" : null;
+      return kind ? [[kind, `${index > 0 ? "… " : ""}${part}${index < parts.length - 1 && !/[.!?]$/.test(part) ? " …" : ""}`]] : [];
+    });
+  }
+
+  /* 좋았던 점과 개선 의견을 나눠 적은 후기는 나눠서, 한 문장으로 온 후기는 좋았던 부분과 아쉬운 부분을 갈라서 본다. */
   function splitFeedback(reviews) {
     /* "없어요"처럼 내용이 없는 답은 의견으로 세지 않는다. */
     const isBlank = (value) => /^(?:(?:딱히|특별히|아직|별로|개선할|아쉬운|좋았던)?\s*(?:점은?|것은?|건)?\s*없(?:음|어요|습니다|다|네요|었어요|었습니다)?|[-.xX]+)[.!~\s]*$/.test(value);
@@ -40,8 +56,7 @@
         if (likes) add(positive, "positive", likes, review);
         if (improvements) add(concerns, "concerns", improvements, review);
       } else {
-        add(positive, "positive", text, review);
-        add(concerns, "concerns", text, review);
+        splitOpinion(text).forEach(([kind, part]) => add(kind === "positive" ? positive : concerns, kind, part, review));
       }
     });
     return { positive, concerns, count, sources };

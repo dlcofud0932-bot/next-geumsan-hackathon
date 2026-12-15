@@ -1067,3 +1067,25 @@
     display: none;
   }
 }
+
+/* 발표 화면과 모바일에서도 읽히도록 평가·추천·사업주 화면의 작은 글씨를 12px 이상으로 둔다. */
+#app:not(.is-consumer-home) :is(
+  .step-chip, .eyebrow, .order-meta span, .opened-box-heading, .product-card-meta, .opened-product-copy > p, .opened-product-copy .text-button,
+  .review-product-head p, .preference-reaction-copy span, .preference-reaction-state, .rating-field legend small, .rating-scale-note,
+  .saved-rating-grid span, .saved-rating-grid small, .saved-note, .review-complete-banner p, .review-price-field legend small,
+  .recommended-copy p, .recommended-copy strong, .recommended-copy strong small, .recommend-score,
+  .dashboard-period, .target-kind, .metric-card > strong small, .sample-count, .rating-bar-label strong, .rating-bar-label small, .rating-count,
+  .price-row, .price-row small, .reaction-count-grid span, .reaction-analytics-note, .source-lock, .source-card strong, .signal-label,
+  .request-step > span, .request-step strong, .request-step p, .api-status-note,
+  .plan-card-label, .plan-insight-feature small, .plan-result-card p, .plan-result-card .plan-muted, .plan-status-tag, .name-candidates span, .copy-draft > span, .plan-disclaimer,
+  .seller-form-grid > label small, .seller-local-note, .seller-product-record p, .seller-empty-inline p, .seller-stage-choice small,
+  .campaign-card-head p, .campaign-metrics span, .campaign-review-summary span, .campaign-no-responses, .campaign-outcome small, .demo-badge
+) {
+  font-size: 12px;
+}
+
+/* 선호도 응답은 한 줄을 다 써서 옆 빈칸이 생기지 않게 한다. */
+#app:not(.is-consumer-home) .reaction-analytics { grid-column: 1 / -1; }
+@media (min-width: 761px) {
+  #app:not(.is-consumer-home) .reaction-count-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

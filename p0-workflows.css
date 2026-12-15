@@ -7,7 +7,8 @@
 .recommend-empty p { margin: 0; color: var(--mute); font-size: 13px; }
 .recommended-product-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
 .recommended-product-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--hd-radius-recommendation); background: var(--card); box-shadow: var(--shadow-sm); }
-.recommended-rank { position: absolute; z-index: 2; top: 12px; left: 12px; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--card); font: 400 12px/1 var(--font-display); }
+/* 사진 위쪽에는 포장 이름이 있어 순위는 사진 왼쪽 아래에 둔다(사진 비율 1.5 = 카드 너비의 66.7%). */
+.recommended-rank { position: absolute; z-index: 2; top: 0; left: 10px; margin-top: calc(66.667% - 41px); width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--card); font: 400 12px/1 var(--font-display); }
 .recommended-image { width: 100%; display: block; padding: 0; overflow: hidden; border: 0; background: var(--soft); }
 .recommended-image img { width: 100%; aspect-ratio: 1.5; display: block; object-fit: cover; transition: transform .25s ease; }
 .recommended-image:hover img { transform: scale(1.035); }

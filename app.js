@@ -1182,11 +1182,12 @@
     if (!entries.length) {
       return `<div class="recommend-empty"><span class="eyebrow">NO MATCH</span><h3>조건에 맞는 등록 상품이 없어요.</h3><p>제외 조건이나 가격 범위를 바꾸면 다른 상품을 확인할 수 있습니다.</p></div>`;
     }
+    const receivedProductIds = new Set(state.orders.filter((order) => order.status !== "sealed").flatMap((order) => (order.boxes || []).flatMap((box) => box.productIds || [])));
     return `
       <div class="recommended-product-grid">
         ${entries.map(({ product, score, reasons }, index) => {
           const herb = getHerb(product.herbId) || DATA.herbs[0];
-          const explanation = reasons.length ? reasons.slice(0, 2).join(" · ") : "제외 조건을 통과한 등록 상품 중 선택";
+          const explanation = reasons.length ? reasons.slice(0, 2).join(" · ") : receivedProductIds.has(product.id) ? "지금 구매할 수 있는 상품이에요" : "아직 받아보지 않은 상품이에요";
           const scoreLabel = activeLatestReactions().length && profile ? "취향·평가 점수" : activeLatestReactions().length ? "평가 반영 점수" : "취향 조건 점수";
           return `
             <article class="recommended-product-card">
@@ -1771,7 +1772,7 @@
     const serviceCount = reviews.filter((review) => review.source !== "organizer").length;
     return `
       <div class="source-cards">
-        <article class="source-card"><span class="source-dot source-pending"></span><div><span class="eyebrow">주최 측 가상 구매 후기</span><strong>${organizerCount}건 집계</strong><p>${escapeHtml(DATA.sources.organizerReviews.note)}</p><small>${escapeHtml(DATA.sources.organizerReviews.label)}</small></div></article>
+        <article class="source-card"><span class="source-dot source-pending"></span><div><span class="eyebrow">주최 측 가상 구매 후기</span><strong>${organizerCount}건 집계</strong><p>${escapeHtml((DATA.organizerReviews || []).length ? "주최 측이 제공한 가상 후기예요. 실제 구매자의 의견이 아니에요." : DATA.sources.organizerReviews.note)}</p><small>${escapeHtml(DATA.sources.organizerReviews.label)}</small></div></article>
         <article class="source-card"><span class="source-dot source-active"></span><div><span class="eyebrow">서비스 내 시연 평가</span><strong>${serviceCount}건 집계</strong><p>박스 체험 또는 개별 상품 모의 구매에서 저장된 평가입니다.</p><small>출처: 이 브라우저에 저장된 주문·평가 데이터</small></div></article>
       </div>`;
   }
