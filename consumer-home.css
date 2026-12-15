@@ -1,0 +1,48 @@
+/* 탄생 약초 결과 카드와 기존 카탈로그 필터의 공통 스타일.
+   랜딩 페이지 자체는 inside-box-home.css에서 구성합니다. */
+.photo {
+  -webkit-mask-image: radial-gradient(closest-side,#000 62%,transparent 100%);
+  mask-image: radial-gradient(closest-side,#000 62%,transparent 100%);
+}
+
+.res {
+  width: 100%;
+  max-width: 1000px;
+  display: grid;
+  gap: 22px;
+  margin: 34px auto 0;
+  padding: clamp(18px,4vw,40px);
+  border-radius: 30px;
+  background: var(--card);
+  text-align: left;
+}
+
+.birth-result-photo { position: relative; overflow: hidden; border-radius: 22px; background: var(--soft); }
+.birth-result-photo > img { width: 100%; aspect-ratio: 1; display: block; object-fit: cover; }
+.birth-photo-stamp { position: absolute; right: 12px; bottom: 12px; padding: 10px; border: 1px solid rgba(43,31,23,.4); border-radius: 50%; background: var(--card); color: var(--ink); font: 700 9px/1.15 var(--font-body); text-align: center; transform: rotate(-10deg); }
+.birth-result-copy > small { color: var(--mute); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.birth-result-copy h3 { margin: 4px 0 8px; color: var(--ink); font: 400 clamp(56px,12vw,110px)/.98 var(--font-display); }
+.birth-result-subtitle { margin: 0 0 10px; color: var(--mute); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 14px; border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 700; }
+.why { margin: 16px 0; padding: 16px; border: 1.5px solid var(--line); border-radius: 17px; color: var(--ink); }
+.why b { display: block; margin-bottom: 4px; color: var(--ink); }
+.why span { color: var(--mute); font-size: 12px; line-height: 1.6; }
+.birth-product-line { margin: 0 0 14px; color: var(--ink); font-size: 13px; }
+.birth-product-line span { color: var(--mute); font-weight: 700; }
+.birth-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.birth-result-actions .inside-btn { min-height: 42px; padding-inline: 13px; font-size: 11px; }
+.birth-result-note { margin-top: 12px; }
+.sample { color: var(--mute); font-size: 11px; line-height: 1.55; }
+.filters { display: flex; gap: 8px; margin: 18px 0; overflow-x: auto; scrollbar-width: none; }
+.filters::-webkit-scrollbar { display: none; }
+.filters button { min-height: 44px; flex: none; padding: 0 17px; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font-size: 12px; font-weight: 700; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+
+@media (min-width: 800px) {
+  .res { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: center; }
+}
+
+@media (max-width: 699px) {
+  .res { border-radius: 22px; }
+}
