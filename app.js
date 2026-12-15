@@ -1676,27 +1676,41 @@
       .filter((item) => Number.isFinite(item.value));
     const highest = dimensions.length ? Math.max(...dimensions.map((item) => item.value)) : null;
     const lowest = dimensions.length ? Math.min(...dimensions.map((item) => item.value)) : null;
+    const hasRatingDifference = dimensions.length > 1 && Math.abs(highest - lowest) >= 0.0001;
     const strongest = dimensions.filter((item) => Math.abs(item.value - highest) < 0.0001);
     const weakest = dimensions.filter((item) => Math.abs(item.value - lowest) < 0.0001);
     const text = textSignals(reviews);
-    const keepBlock = text?.positive.length
-      ? `<strong>“${escapeHtml(text.positive[0])}”</strong><p>실제 긍정 의견 ${text.positive.length}건 중 한 의견입니다. 소비자 표현을 유지할 점 검토에 참고하세요.</p>`
-      : strongest.length
-        ? `<strong>${strongest.map((item) => `${item.label} ${item.value.toFixed(1)}`).join(" · ")} / 5</strong><p>가장 높은 세부 평가입니다. 응답 ${strongest.map((item) => `${item.label} ${item.count}건`).join(" · ")} 기준이며, ${highest >= 4 ? "상대적인 선호 신호로 참고하세요." : "절대 점수가 높지 않아 유지할 점으로 단정하지 않습니다."}</p>`
-        : counts.like
-          ? `<strong>따봉 ${counts.like}건</strong><p>선호 신호는 있지만 따봉만으로 구체적인 만족 이유를 알 수는 없어요.</p>`
-          : `<strong>유지할 점 근거 부족</strong><p>확인된 긍정 의견이 없습니다. 추가 평가에서 좋아한 이유를 확인해 주세요.</p>`;
-    const improveBlock = text?.concerns.length
-      ? `<strong>“${escapeHtml(text.concerns[0])}”</strong><p>실제 개선 의견 ${text.concerns.length}건 중 한 의견입니다. 원인을 확인한 뒤 개선 여부를 검토해 주세요.</p>`
-      : weakest.length > 1
-        ? `<strong>별점 차이 없음</strong><p>가장 낮은 세부 평가가 ${weakest.map((item) => item.label).join("·")}로 같아 특정 개선 항목을 고르지 않았습니다. 따봉·비추는 구체적인 이유를 알려주지 않습니다.</p>`
-        : weakest.length === 1 && dimensions.length > 1
-          ? `<strong>${weakest[0].label} ${weakest[0].value.toFixed(1)} / 5</strong><p>${weakest[0].count}건의 상세 평가 중 상대적으로 낮은 항목입니다. 불만으로 단정하지 말고 원인을 추가로 확인해 주세요.</p>`
-          : weakest.length === 1
-            ? `<strong>${weakest[0].label} ${weakest[0].value.toFixed(1)} / 5</strong><p>비교할 다른 상세 평가 항목이 없어 개선 우선순위로 단정할 수 없습니다.</p>`
-            : counts.dislike
-              ? `<strong>비추 ${counts.dislike}건</strong><p>비추 반응만으로는 맛·향 중 어떤 이유인지 알 수 없습니다. 상세 평가에서 원인을 확인해 주세요.</p>`
-              : `<strong>개선 근거 부족</strong><p>확인된 개선 의견이 없습니다. 추가 평가에서 원인을 확인해 주세요.</p>`;
+    let keepBlock;
+    if (text?.positive.length) {
+      keepBlock = `<strong>“${escapeHtml(text.positive[0])}”</strong><p>실제 긍정 의견 ${text.positive.length}건 중 한 의견입니다. 소비자 표현을 유지할 점 검토에 참고하세요.</p>`;
+    } else if (!dimensions.length) {
+      keepBlock = counts.like
+        ? `<strong>따봉 ${counts.like}건</strong><p>선호 신호는 있지만 따봉만으로 구체적인 만족 이유를 알 수는 없어요.</p>`
+        : `<strong>유지할 점 근거 부족</strong><p>확인된 긍정 의견이 없습니다. 추가 평가에서 좋아한 이유를 확인해 주세요.</p>`;
+    } else if (dimensions.length === 1) {
+      keepBlock = `<strong>${dimensions[0].label} ${dimensions[0].value.toFixed(1)} / 5</strong><p>${dimensions[0].count}건의 상세 평가만 있어 다른 항목과 비교할 수 없습니다. 유지할 점으로 단정하지 않습니다.</p>`;
+    } else if (!hasRatingDifference) {
+      keepBlock = `<strong>별점 차이 없음 · ${highest.toFixed(1)} / 5</strong><p>${dimensions.map((item) => `${item.label} ${item.count}건`).join(" · ")}의 점수가 같아 특정 항목을 유지할 점으로 고르지 않았습니다.</p>`;
+    } else {
+      keepBlock = `<strong>${strongest.map((item) => `${item.label} ${item.value.toFixed(1)}`).join(" · ")} / 5</strong><p>가장 높은 세부 평가입니다. 응답 ${strongest.map((item) => `${item.label} ${item.count}건`).join(" · ")} 기준이며, ${highest >= 4 ? "상대적인 선호 신호로 참고하세요." : "절대 점수가 높지 않아 유지할 점으로 단정하지 않습니다."}</p>`;
+    }
+
+    let improveBlock;
+    if (text?.concerns.length) {
+      improveBlock = `<strong>“${escapeHtml(text.concerns[0])}”</strong><p>실제 개선 의견 ${text.concerns.length}건 중 한 의견입니다. 원인을 확인한 뒤 개선 여부를 검토해 주세요.</p>`;
+    } else if (!dimensions.length) {
+      improveBlock = counts.dislike
+        ? `<strong>비추 ${counts.dislike}건</strong><p>비추 반응만으로는 맛·향 중 어떤 이유인지 알 수 없습니다. 상세 평가에서 원인을 확인해 주세요.</p>`
+        : `<strong>개선 근거 부족</strong><p>확인된 개선 의견이 없습니다. 추가 평가에서 원인을 확인해 주세요.</p>`;
+    } else if (dimensions.length === 1) {
+      improveBlock = `<strong>비교할 상세 평가 부족</strong><p>${dimensions[0].label} ${dimensions[0].value.toFixed(1)} / 5 평가 ${dimensions[0].count}건만 있어 개선 우선순위를 정하지 않았습니다.</p>`;
+    } else if (!hasRatingDifference) {
+      improveBlock = `<strong>별점 차이 없음 · ${lowest.toFixed(1)} / 5</strong><p>${dimensions.map((item) => `${item.label} ${item.count}건`).join(" · ")}의 점수가 같아 특정 개선 항목을 고르지 않았습니다. 따봉·비추만으로는 구체적인 이유를 알 수 없어요.</p>`;
+    } else if (weakest.length > 1) {
+      improveBlock = `<strong>최저점 동률 · ${weakest.map((item) => `${item.label} ${item.value.toFixed(1)}`).join(" · ")} / 5</strong><p>상대적으로 낮은 항목이 동률입니다. 특정 항목 하나를 우선 개선 대상으로 단정하지 말고 추가 평가로 확인해 주세요.</p>`;
+    } else {
+      improveBlock = `<strong>${weakest[0].label} ${weakest[0].value.toFixed(1)} / 5</strong><p>${weakest[0].count}건의 상세 평가 중 상대적으로 낮은 항목입니다. 불만으로 단정하지 말고 원인을 추가로 확인해 주세요.</p>`;
+    }
     return `
       <div class="signal-grid">
         <article class="signal-card signal-positive"><span class="signal-label">유지할 점 · 소비자 근거</span>${keepBlock}</article>
