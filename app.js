@@ -8,6 +8,8 @@
   const BOX_PRICES = { basic: 24900, birthday: 27900, test: 27900 };
   const VIEW_NAMES = ["discover", "taste", "products", "boxes", "order", "test-results", "seller"];
   const PRIMARY_NAV = window.HerbNavigation.items;
+  const HOME_SECTIONS = ["birth-experience", "test-results"];
+  const TASTE_SECTIONS = ["taste-test", "herb-go"];
   const TASTE_OPTIONS = ["구수함", "담백함", "향긋함", "쌉싸름함", "쌉쌀함", "풀 향", "상쾌함", "은은한 단맛", "새콤달콤", "깊은 단맛"];
   const AROMA_OPTIONS = ["향긋함", "진한 향", "담백한 향", "은은한 뿌리 향", "진한 풀 향", "시원한 향", "열매 향", "은은한 향"];
   const FORM_OPTIONS = ["차", "원액", "청", "스낵"];
@@ -32,8 +34,10 @@
 
   const firstProduct = DATA.products.find((product) => product.available) || DATA.products[0];
   const initialRoute = routeFromAddress();
+  let renderedLocation = window.location.href;
   const state = {
     view: initialRoute.view,
+    orderId: initialRoute.orderId,
     month: Number(loadValue("month", 10)) || 10,
     draftMonth: Number(loadValue("month", 10)) || 10,
     orders: Array.isArray(loadValue("orders", [])) ? loadValue("orders", []) : [],
@@ -246,7 +250,7 @@
   }
 
   function getCurrentOrder() {
-    return getLastOrder();
+    return state.orders.find((order) => order.id === state.orderId) || getLastOrder();
   }
 
   function selectedMonth() {
@@ -266,26 +270,32 @@
   function routeFromAddress() {
     const { hash, search } = window.location;
     const query = new URLSearchParams(search);
-    const [route, box] = hash.startsWith("#/")
+    const [route, detail] = hash.startsWith("#/")
       ? hash.slice(2).split("/")
       : [hash ? "discover" : query.get("view"), query.get("box")];
-    const view = route === "explore" ? "taste" : route;
+    const view = route === "explore" ? "taste" : VIEW_NAMES.includes(route) ? route : "discover";
+    const anchor = hash.slice(1);
     return {
-      view: VIEW_NAMES.includes(view) ? view : "discover",
-      boxType: view === "boxes" && Object.hasOwn(BOX_PRICES, box) ? box : null,
+      view,
+      targetId: view === "discover" && HOME_SECTIONS.includes(anchor) ? anchor
+        : view === "taste" && TASTE_SECTIONS.includes(detail) ? detail : undefined,
+      boxType: view === "boxes" && Object.hasOwn(BOX_PRICES, detail) ? detail : null,
+      orderId: view === "order" ? detail || null : null,
     };
   }
 
-  function setView(view, { targetId, recordNavigation = true, boxType = null } = {}) {
+  function setView(view, { targetId, recordNavigation = true, boxType = null, orderId = null } = {}) {
     if (!VIEW_NAMES.includes(view)) return;
-    if (recordNavigation && (view !== "discover" || state.view !== "discover")) {
-      const fragment = view === "discover" ? (targetId ? `#${targetId}` : "") : `#/${view}${boxType ? `/${boxType}` : ""}`;
+    if (recordNavigation) {
+      const detail = boxType || orderId || (view === "taste" && targetId);
+      const fragment = view === "discover" ? targetId || "" : "#/" + view + (detail ? "/" + detail : "");
       const url = new URL(window.location.href);
       url.searchParams.delete("view");
       url.searchParams.delete("box");
       url.hash = fragment;
       if (url.href !== window.location.href) window.history.pushState(null, "", url);
     }
+    renderedLocation = window.location.href;
     state.detail = null;
     detailOpener = null;
     state.boxConfiguring = Boolean(boxType);
@@ -294,10 +304,11 @@
       state.boxCount = 1;
     }
     state.view = view;
+    state.orderId = orderId;
     renderApp();
-    if (view === "discover") {
-      if (targetId) showServiceSection(document.getElementById(targetId), true);
-      else window.scrollTo({ top: 0, behavior: "smooth" });
+    const target = targetId && document.getElementById(targetId);
+    if (target) {
+      showServiceSection(target, true);
       return;
     }
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -430,36 +441,33 @@
       </div>`;
   }
 
-  function renderPrimaryNav(serviceNavigation = false) {
-    const inOrder = state.view === "order";
-    const order = inOrder ? getCurrentOrder() : null;
-    const isProductOrder = inOrder && (order?.type === "single" || serviceNavigation && !order);
-    const activeView = isProductOrder ? "products" : state.view;
-    return PRIMARY_NAV.map(({ label, action, view, target, boxType, current }) => {
-      if (!action) return `<button type="button" disabled>${label}</button>`;
-      if (serviceNavigation && target === "test-results") {
-        action = "navigate";
-        view = "test-results";
-      }
-      const destination = view ? ` data-view="${view}"` : target ? ` data-target="${target}"` : ` data-box-type="${boxType}"`;
-      const active = current?.includes(activeView) ? ` aria-current="${inOrder ? "location" : "page"}"` : "";
-      return `<button type="button" data-action="${action}"${destination}${active}>${label}</button>`;
+  function renderPrimaryNav() {
+    const { targetId } = routeFromAddress();
+    return PRIMARY_NAV.map(({ label, action, view, target }) => {
+      const active = state.view === view && (!target || target === targetId);
+      return `<button type="button" data-action="${action}" data-view="${view}"${target ? ' data-target="' + target + '"' : ""}${active ? ' aria-current="' + (target ? "location" : "page") + '"' : ""}>${label}</button>`;
     }).join("");
   }
 
-  function renderHeader(serviceNavigation) {
+  function renderHeader() {
+    const orderCurrent = state.view === "order" ? ' aria-current="page"' : "";
     return `
-      <header class="inside-top${serviceNavigation ? " service-header" : ""}">
+      <header class="inside-top">
         <button class="inside-brand" type="button" data-action="navigate" data-view="discover" aria-label="HERB DISCOVERY 홈">HERB DISCOVERY<small>GEUMSAN</small></button>
-        ${serviceNavigation ? '<button class="service-menu-toggle" type="button" aria-controls="service-navigation" aria-expanded="false" data-action="toggle-service-menu">메뉴</button>' : ""}<nav class="inside-nav"${serviceNavigation ? ' id="service-navigation"' : ""} aria-label="주요 메뉴">${renderPrimaryNav(serviceNavigation)}</nav>
-        <button class="inside-order-link" type="button" data-action="${serviceNavigation ? "select-box" : "choose-box"}" data-box-type="basic">발견 박스 주문</button>
+        ${state.view === "seller" ? "" : `
+        <button class="inside-order-link" type="button" data-action="navigate" data-view="boxes">발견 박스</button>
+        <button class="service-menu-toggle" type="button" aria-controls="service-navigation" aria-expanded="false" data-action="toggle-service-menu">메뉴</button>
+        <nav class="inside-nav" id="service-navigation" aria-label="주요 메뉴">
+          <div class="inside-nav-main">${renderPrimaryNav()}</div>
+          <button class="inside-order-history" type="button" data-action="navigate" data-view="order"${orderCurrent}>내 주문·평가</button>
+        </nav>`}
       </header>`;
   }
 
   function dismissServiceMenu(event) {
     const toggle = ROOT.querySelector('.service-menu-toggle[aria-expanded="true"]');
     if (!toggle) return;
-    const header = toggle.closest(".service-header");
+    const header = toggle.closest(".inside-top");
     const escape = event.type === "keydown" && event.key === "Escape" && header.contains(event.target);
     const outsideClick = event.type === "click" && !header.contains(event.target);
     const outsideFocus = event.type === "focusout" && header.contains(event.target) && !header.contains(event.relatedTarget);
@@ -469,15 +477,6 @@
       event.preventDefault();
       toggle.focus();
     }
-  }
-
-  function closeServiceMenu(event) {
-    if (event.key !== "Escape") return;
-    const menu = event.target.closest?.(".service-mobile-menu[open]");
-    if (!menu) return;
-    event.preventDefault();
-    menu.open = false;
-    menu.querySelector("summary").focus();
   }
 
   function renderServiceIntro({ title, description, actions = "", className = "" }) {
@@ -518,6 +517,7 @@
             <button class="inside-btn" type="button" data-action="scroll-to" data-target="shop">관련 상품 보기</button>
             ${product ? `<button class="inside-btn is-ghost" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}">상품 상세</button>` : `<button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="products">상품 둘러보기</button>`}
             <button class="inside-btn is-ghost" type="button" data-action="choose-box" data-box-type="birthday">탄생 약초 박스</button>
+            <button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="taste" data-target="herb-go">약초 도감 보기</button>
           </div>
           <p class="sample birth-result-note">탄생 약초는 취향 분석 결과가 아닙니다. 월별 출하캘린더 후보를 활용한 시연 예시이며, 공식 자료 연결 후 교체합니다.</p>
         </div>
@@ -604,6 +604,10 @@
               <div class="inside-eyebrow">HERB DISCOVERY · 발견 박스</div>
               <h1 id="hero-title">Inside<br />the Box.</h1>
               <p>한 상자에 금산의 한 달.<br />스크롤하면 다섯 가지가 하나씩 열립니다.</p>
+              <div class="inside-hero-actions">
+                <button class="inside-btn" type="button" data-action="navigate" data-view="discover" data-target="birth-experience">탄생 약초 확인</button>
+                <button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="products">상품 둘러보기</button>
+              </div>
               <div class="inside-cue"><i></i>SCROLL</div>
             </div>
 
@@ -620,10 +624,10 @@
               <h2>다섯 가지,<br />한 상자.</h2>
               <p>기본 발견 박스로 약초 상품을 만나거나,<br />모집 중인 신제품 테스트에 참여해 주세요.</p>
               <div class="inside-closing-actions">
-                <button class="inside-btn" type="button" data-action="choose-box" data-box-type="basic">발견 박스 주문</button>
+                <button class="inside-btn" type="button" data-action="navigate" data-view="boxes">발견 박스 보기</button>
                 <button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="test-results">신제품 테스트 결과</button>
               </div>
-              <button class="inside-text-link" type="button" data-action="navigate" data-view="taste">내 취향으로 약초 찾기 <span aria-hidden="true">→</span></button>
+              <button class="inside-text-link" type="button" data-action="navigate" data-view="taste" data-target="taste-test">내 취향으로 약초 찾기 <span aria-hidden="true">→</span></button>
               ${!testAvailable ? `<small class="inside-closing-note">테스트 박스는 사업주 모집이 열릴 때 주문할 수 있습니다.</small>` : ""}
             </div>
 
@@ -639,7 +643,7 @@
             ${parts.map((part) => `<li><span class="inside-part-image"><img src="/reference-assets/inside-box/${part.file}" width="${part.w}" height="${part.h}" alt="" loading="lazy" /></span><span class="inside-part-number">${String(part.id).padStart(2,"0")}</span><span class="inside-part-title">${escapeHtml(part.title)}</span><span class="inside-part-desc">${escapeHtml(part.desc)}</span></li>`).join("")}
           </ol>
           <p class="inside-after-note">기본 발견 박스에는 기존 판매 상품이 담깁니다. 신제품 테스트 박스는 판매 준비가 확인된 신제품 샘플을 필수 포함하며 모집 회차가 열렸을 때만 주문할 수 있어요.</p>
-          <div class="inside-next-actions"><button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="taste">취향·도감 보기</button><button class="inside-btn" type="button" data-action="choose-box" data-box-type="basic">발견 박스 살펴보기</button></div>
+          <div class="inside-next-actions"><button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="taste" data-target="taste-test">내 취향으로 추천받기</button><button class="inside-btn" type="button" data-action="choose-box" data-box-type="basic">발견 박스 살펴보기</button></div>
         </section>
 
         <svg class="inside-ridge" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q32 56.2 48 56.7Q64 57.1 80 56.4Q96 55.8 112 54.7Q128 53.6 144 53.9Q160 54.3 176 52.4Q192 50.5 208 44.6Q224 38.7 240 33.6Q256 28.4 272 25.9Q288 23.3 304 20.8Q320 18.4 336 17.9Q352 17.5 368 20.9Q384 24.4 400 27.4Q416 30.3 432 30.7Q448 31.1 464 32.7Q480 34.3 496 37.6Q512 41.0 528 43.2Q544 45.5 560 48.8Q576 52.2 592 57.9Q608 63.7 624 67.2Q640 70.6 656 69.9Q672 69.1 688 68.1Q704 67.1 720 66.0Q736 65.0 752 62.2Q768 59.4 784 58.5Q800 57.6 816 60.4Q832 63.2 848 65.2Q864 67.1 880 66.8Q896 66.5 912 67.1Q928 67.7 944 68.3Q960 68.8 976 67.4Q992 66.0 1008 66.2Q1024 66.5 1040 69.6Q1056 72.8 1072 74.0Q1088 75.3 1104 73.4Q1120 71.5 1136 69.3Q1152 67.0 1168 63.1Q1184 59.1 1200 52.2Q1216 45.3 1232 40.2Q1248 35.2 1264 34.0Q1280 32.7 1296 31.3Q1312 29.9 1328 28.0Q1344 26.2 1360 26.4Q1376 26.5 1392 26.3Q1408 26.1 1424 24.1L1440 22V140H0Z" /><path d="M0 67Q32 68.5 48 70.0Q64 71.5 80 70.4Q96 69.3 112 66.6Q128 63.8 144 63.7Q160 63.6 176 64.8Q192 66.0 208 65.6Q224 65.2 240 65.1Q256 65.0 272 65.7Q288 66.4 304 64.8Q320 63.3 336 61.1Q352 58.9 368 60.3Q384 61.7 400 65.3Q416 69.0 432 72.3Q448 75.6 464 80.3Q480 84.9 496 90.1Q512 95.3 528 97.2Q544 99.0 560 98.6Q576 98.2 592 99.4Q608 100.6 624 101.7Q640 102.9 656 102.4Q672 101.9 688 102.1Q704 102.3 720 102.5Q736 102.7 752 99.3Q768 95.9 784 90.8Q800 85.7 816 82.9Q832 80.0 848 78.1Q864 76.2 880 74.5Q896 72.7 912 73.8Q928 74.9 944 77.4Q960 79.9 976 79.5Q992 79.0 1008 77.2Q1024 75.3 1040 74.7Q1056 74.2 1072 73.1Q1088 72.1 1104 70.2Q1120 68.3 1136 68.6Q1152 68.9 1168 69.9Q1184 70.9 1200 68.7Q1216 66.5 1232 63.1Q1248 59.6 1264 57.6Q1280 55.6 1296 53.4Q1312 51.2 1328 49.5Q1344 47.9 1360 50.3Q1376 52.8 1392 57.5Q1408 62.2 1424 65.1L1440 68V140H0Z" /><path d="M0 120Q32 120.9 48 122.5Q64 124.1 80 124.3Q96 124.4 112 123.5Q128 122.7 144 121.8Q160 121.0 176 118.6Q192 116.1 208 112.1Q224 108.1 240 105.7Q256 103.3 272 102.8Q288 102.3 304 101.6Q320 101.0 336 100.9Q352 100.8 368 101.9Q384 103.0 400 102.7Q416 102.5 432 100.8Q448 99.1 464 98.7Q480 98.3 496 99.0Q512 99.6 528 99.6Q544 99.5 560 99.7Q576 99.9 592 100.7Q608 101.5 624 100.4Q640 99.3 656 96.5Q672 93.7 688 92.3Q704 90.8 720 90.5Q736 90.3 752 90.1Q768 89.9 784 91.3Q800 92.8 816 95.9Q832 99.1 848 101.0Q864 102.9 880 103.6Q896 104.3 912 106.0Q928 107.8 944 109.9Q960 112.0 976 113.3Q992 114.6 1008 116.8Q1024 119.0 1040 121.8Q1056 124.7 1072 125.3Q1088 125.8 1104 124.2Q1120 122.6 1136 121.3Q1152 119.9 1168 118.1Q1184 116.4 1200 113.9Q1216 111.4 1232 110.7Q1248 110.0 1264 110.9Q1280 111.9 1296 111.6Q1312 111.4 1328 110.3Q1344 109.1 1360 108.9Q1376 108.6 1392 108.0Q1408 107.3 1424 106.0L1440 105V140H0Z" /></svg>
@@ -660,7 +664,7 @@
         ${renderHomeShop(herb)}
         ${renderHomeBox(herb)}
         ${renderPublishedTestResults()}
-        <section class="inside-service-bridge"><img class="inside-bridge-photo" src="/reference-assets/valley.webp" width="640" height="427" alt="산자락 약초밭의 아침 풍경 연출 이미지" loading="lazy" /><div><div class="inside-eyebrow">ROOT TO NEXT</div><h2>맛본 경험이<br />금산 약초의 다음 상품이 됩니다.</h2><p>시연 구매와 평가는 이 브라우저에 저장되고, 사업주 대시보드에 반영됩니다.</p><button class="inside-btn" type="button" data-action="navigate" data-view="seller">사업주 스튜디오 열기 <span aria-hidden="true">→</span></button></div></section>
+        <section class="inside-service-bridge"><img class="inside-bridge-photo" src="/reference-assets/valley.webp" width="640" height="427" alt="산자락 약초밭의 아침 풍경 연출 이미지" loading="lazy" /><div><div class="inside-eyebrow">ROOT TO NEXT</div><h2>맛본 경험이<br />금산 약초의 다음 상품이 됩니다.</h2><p>시연 구매와 평가는 이 브라우저에 저장되고, 사업주 대시보드에 반영됩니다.</p></div></section>
       </main>`;
   }
 
@@ -695,6 +699,7 @@
         ${renderServiceIntro({
           title: "금산 약초 상품",
           description: "맛과 향을 비교해 보고, 마음에 드는 상품의 자세한 정보를 확인해 보세요.",
+          actions: `<button class="button button-outline" type="button" data-action="navigate" data-view="taste" data-target="taste-test">내 취향으로 추천받기 <span aria-hidden="true">→</span></button>`,
         })}
         <section class="section-block" aria-labelledby="all-products-title">
           <div class="section-heading"><div><h2 id="all-products-title">상품 둘러보기</h2><p>${products.length}개 상품 · 상품 정보와 가격은 시연용이에요.</p></div><button class="text-button" type="button" data-action="navigate" data-view="boxes">발견 박스 보기 <span aria-hidden="true">→</span></button></div>
@@ -840,7 +845,7 @@
           description: "어떤 의견이 다음 상품에 반영됐는지 확인해 보세요. 사업주가 공개한 결과를 모았어요.",
         })}
         ${renderPublishedTestResults(true)}
-        <div class="test-result-actions"><button class="button button-dark" type="button" data-action="navigate" data-view="products">상품 둘러보기</button><button class="button button-outline" type="button" data-action="navigate" data-view="taste">취향·도감 보기</button></div>
+        <div class="test-result-actions"><button class="button button-dark" type="button" data-action="navigate" data-view="products">상품 둘러보기</button><button class="button button-outline" type="button" data-action="navigate" data-view="taste" data-target="taste-test">내 취향으로 추천받기</button></div>
       </main>`;
   }
 
@@ -886,8 +891,11 @@
         ${isBirthday && herb && !relatedCount ? `<p class="service-box-note">${escapeHtml(herb.name)} 관련 상품이 아직 없어요.</p>` : ""}
         ${isTest && selectedCampaign ? `<p class="service-box-note">테스트 상품 시연가 ${money(testPrice)} · 상품명은 개봉 후 공개해요.</p>` : ""}
         <div class="inside-box-choice-meta"><span>${BOX_ITEMS}개 구성</span><strong>${money(BOX_PRICES[type])}</strong></div>
-        ${isBirthday && !herb ? '<button class="button button-outline full-width" type="button" data-action="navigate" data-view="discover" data-target="birth-experience">탄생 약초 먼저 찾기</button>'
-          : `<button class="button ${selected || type === "basic" ? "button-dark" : "button-outline"} full-width" type="button" data-action="select-box" data-box-type="${type}" ${cardCampaignAttr} ${enabled ? "" : "disabled"}>${enabled ? "박스 구성 보기" : isTest ? "모집 준비 중" : "주문 가능한 상품 없음"} ${enabled ? '<span aria-hidden="true">→</span>' : ""}</button>`}
+        ${isTest && !selectedCampaign
+          ? '<button class="button button-outline full-width" type="button" data-action="navigate" data-view="test-results">테스트 결과 보기</button>'
+          : isBirthday && !herb
+            ? '<button class="button button-outline full-width" type="button" data-action="navigate" data-view="discover" data-target="birth-experience">탄생 약초 먼저 찾기</button>'
+            : `<button class="button ${selected || type === "basic" ? "button-dark" : "button-outline"} full-width" type="button" data-action="select-box" data-box-type="${type}" ${cardCampaignAttr} ${enabled ? "" : "disabled"}>${enabled ? (isTest ? "테스트 참여" : "구성하기") : "주문 가능한 상품 없음"} ${enabled ? '<span aria-hidden="true">→</span>' : ""}</button>`}
       </article>`;
   }
 
@@ -991,7 +999,7 @@
         </section>
         <section class="box-options-section" aria-label="발견 박스 종류">
           <div class="inside-box-choice-grid service-box-grid">${renderBoxOption("basic", herb)}${renderBoxOption("birthday", herb)}${renderBoxOption("test", herb)}</div>
-          <div class="box-result-link"><button class="text-button" type="button" data-action="navigate" data-view="test-results">신제품 테스트 결과 보기 <span aria-hidden="true">→</span></button></div>
+          ${openTests.length ? `<div class="box-result-link"><button class="text-button" type="button" data-action="navigate" data-view="test-results">신제품 테스트 결과 보기 <span aria-hidden="true">→</span></button></div>` : ""}
         </section>
         ${renderRecentOrder(getLastOrder())}
         ${renderDataNotice(true)}
@@ -1003,11 +1011,12 @@
     if (!order) {
       return `
         <main class="page-shell page-shell-narrow">
-          <section class="order-empty" aria-labelledby="order-empty-title"><h1 id="order-empty-title">아직 주문이 없어요.</h1><p>랜덤박스 또는 개별 상품을 시연 주문하면 여기서 확인하고 평가할 수 있습니다.</p><button class="button button-dark" type="button" data-action="navigate" data-view="boxes">발견 박스 고르기 <span aria-hidden="true">→</span></button></section>
+          <section class="order-empty" aria-labelledby="order-empty-title"><h1 id="order-empty-title">아직 주문이 없어요.</h1><p>랜덤박스 또는 개별 상품을 시연 주문하면 여기서 확인하고 평가할 수 있습니다.</p><button class="button button-dark" type="button" data-action="navigate" data-view="boxes">발견 박스 보기 <span aria-hidden="true">→</span></button></section>
         </main>`;
     }
 
     const isSingleOrder = order.type === "single";
+    const orders = [...state.orders].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     const boxLabel = isSingleOrder
       ? "개별 상품 모의 주문"
       : order.boxType === "birthday"
@@ -1018,6 +1027,7 @@
     const uniqueProductIds = [...new Set((order.boxes || []).flatMap((box) => box.productIds || []))];
     const orderReviews = state.reviews.filter((review) => review.orderId === order.id);
     const allReviewed = uniqueProductIds.length > 0 && uniqueProductIds.every((productId) => orderReviews.some((review) => review.productId === productId));
+    const latestReview = orderReviews.at(-1);
     const opened = isSingleOrder || order.status !== "sealed";
     const testCampaign = order.testCampaignId ? getCampaign(order.testCampaignId) : null;
     const orderArtwork = isSingleOrder
@@ -1030,6 +1040,7 @@
       <main class="page-shell page-shell-narrow">
         ${isSingleOrder ? "" : renderBoxSteps(2)}
         <section class="order-page-heading"><div><h1>${isSingleOrder ? "상품 주문 · 평가" : "나의 발견 상자"}</h1><p>${boxLabel} · 주문번호 ${escapeHtml(order.id)}</p></div><button class="text-button" type="button" data-action="navigate" data-view="boxes">${isSingleOrder ? "발견 박스 보기" : "다른 박스 보기"} <span aria-hidden="true">↗</span></button></section>
+        ${orders.length > 1 ? `<div class="seller-toolbar"><div><label for="order-history">시연 주문 선택</label><select id="order-history">${orders.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === order.id ? " selected" : ""}>${escapeHtml(new Date(item.createdAt).toLocaleString("ko-KR"))} · ${escapeHtml(item.id)}</option>`).join("")}</select></div></div>` : ""}
         <section class="order-status-card ${opened ? "is-opened" : "is-sealed"}">
           <div class="order-status-illustration">${orderArtwork}</div>
           <div class="order-status-copy"><h2>${isSingleOrder ? "선택한 상품을 평가해 주세요." : opened ? "오늘의 발견을 확인해요." : "상자 안의 구성은 아직 비밀이에요."}</h2><p>${isSingleOrder ? "실제 결제는 없으며, 상품 상세와 평가 연결을 확인하는 모의 주문입니다." : opened ? order.boxType === "test" ? "테스트 샘플과 함께 배정된 상품을 확인하고 맛·향·구매 의향을 평가해 주세요." : "주문 시 무작위 배정된 상품을 확인하고, 경험한 상품을 평가해 주세요." : "상품은 주문이 저장될 때 한 번 배정됐어요. 개봉 전에는 실제 구성을 공개하지 않습니다."}</p>
@@ -1043,7 +1054,8 @@
           </section>
           <section class="review-section section-block" aria-labelledby="review-section-title">
             <div class="section-heading"><div><h2 id="review-section-title">경험한 상품을 평가해 주세요.</h2><p>평가는 주문과 상품에 연결되어 판매자 대시보드에 반영됩니다.</p></div><span class="step-chip">${allReviewed ? "평가 완료" : `${orderReviews.length} / ${uniqueProductIds.length} 완료`}</span></div>
-            ${allReviewed ? `<div class="review-complete-banner"><span class="complete-mark">✓</span><div><h3>모든 상품 평가를 저장했어요.</h3><p>${order.boxType === "test" ? "테스트 응답이 사업주 분석에 반영됐습니다. 결과 공개는 사업주가 결정합니다." : "시연용 평가가 판매자 화면의 상품 반응에 반영되었습니다."}</p></div><button class="button button-dark" type="button" data-action="navigate" data-view="seller">사업주 화면에서 확인 <span aria-hidden="true">→</span></button></div>` : `<div class="review-form-grid">${uniqueProductIds.map((productId) => renderReviewForm(order, productId)).join("")}</div>`}
+            ${allReviewed ? `<div class="review-complete-banner"><span class="complete-mark">✓</span><div><h3>모든 상품 평가를 저장했어요.</h3><p>${order.boxType === "test" ? "테스트 응답이 사업주 분석에 반영됐습니다. 결과 공개는 사업주가 결정합니다." : "시연용 평가가 판매자 화면의 상품 반응에 반영되었습니다."}</p></div></div>` : `<div class="review-form-grid">${uniqueProductIds.map((productId) => renderReviewForm(order, productId)).join("")}</div>`}
+            ${latestReview ? `<div class="box-result-link"><button class="text-button" type="button" data-action="review-evidence" data-product-id="${escapeHtml(latestReview.productId)}">사업주 화면에서 평가 반영 확인 <span aria-hidden="true">→</span></button></div>` : ""}
           </section>
           ${renderDataNotice(true)}` : ""}
       </main>`;
@@ -1427,12 +1439,17 @@
   }
 
   function renderFooter() {
+    const footerNav = state.view === "seller" ? "" : `
+      <nav class="footer-nav" aria-label="하단 메뉴">
+        <button class="text-button" type="button" data-action="navigate" data-view="seller">사업주</button>
+        <a class="text-button" href="/herb/">약초GO</a>
+      </nav>`;
     if (state.view === "discover") {
       return `
-        <footer class="inside-footer"><div class="inside-brand">HERB DISCOVERY <small>GEUMSAN</small></div><p>금산 약초 체험 커머스 · 소비자 평가를 지역 상품의 다음 장으로 연결합니다.</p><p>분해도와 상품 이미지는 첨부 시안의 시연용 이미지이며, 실제 박스 구성·가격·판매 조건은 확정 자료 연결 전 예시입니다.</p></footer>`;
+        <footer class="inside-footer"><div class="inside-brand">HERB DISCOVERY <small>GEUMSAN</small></div><p>금산 약초 체험 커머스 · 소비자 평가를 지역 상품의 다음 장으로 연결합니다.</p><p>분해도와 상품 이미지는 첨부 시안의 시연용 이미지이며, 실제 박스 구성·가격·판매 조건은 확정 자료 연결 전 예시입니다.</p>${footerNav}</footer>`;
     }
     return `
-      <footer class="site-footer"><div class="inside-brand service-brand">HERB DISCOVERY<small>GEUMSAN</small></div><p>상품과 주문은 시연용이에요.</p></footer>`;
+      <footer class="site-footer"><div class="inside-brand service-brand">HERB DISCOVERY<small>GEUMSAN</small></div><p>상품과 주문은 시연용이에요.</p>${footerNav}</footer>`;
   }
 
   function renderApp() {
@@ -1452,8 +1469,7 @@
       "test-results": renderTestResults,
       seller: renderSeller,
     }[state.view]();
-    const mobileMenu = state.view === "taste" ? `<details class="service-mobile-menu"><summary>메뉴</summary><nav class="inside-nav" aria-label="주요 메뉴">${renderPrimaryNav()}</nav></details>` : "";
-    ROOT.innerHTML = `${renderHeader(serviceNavigation)}${mobileMenu}${body}${renderFooter()}${renderDetailDialog()}${state.notice ? `<div class="toast-message" role="status">${escapeHtml(state.notice)}</div>` : ""}${state.storageWarning ? `<div class="toast-message" role="status">브라우저 저장에 실패했습니다. 이 탭을 닫으면 시연 데이터가 사라질 수 있습니다.</div>` : ""}`;
+    ROOT.innerHTML = `${renderHeader()}${body}${renderFooter()}${renderDetailDialog()}${state.notice ? `<div class="toast-message" role="status">${escapeHtml(state.notice)}</div>` : ""}${state.storageWarning ? `<div class="toast-message" role="status">브라우저 저장에 실패했습니다. 이 탭을 닫으면 시연 데이터가 사라질 수 있습니다.</div>` : ""}`;
     state.notice = "";
     ROOT.classList.toggle("is-consumer-home", isHome);
     ROOT.classList.toggle("is-service-view", !isHome);
@@ -1476,7 +1492,7 @@
   }
 
   function openDetail(type, id, control) {
-    if (state.view !== "discover" && !control.closest("dialog")) {
+    if (!control.closest("dialog")) {
       const selector = `[data-action="open-${type}"][data-${type}-id="${CSS.escape(id)}"]`;
       detailOpener = { selector, index: Array.from(ROOT.querySelectorAll(selector)).indexOf(control) };
     }
@@ -1586,7 +1602,7 @@
     /* 글자와 상자가 겹치지 않도록 실제 글자 크기를 재서 상자 크기와 위치를 정한다. */
     function textRight(element) {
       const range = document.createRange();
-      return Math.max(...[...element.querySelectorAll("h1, p")].map((node) => {
+      return Math.max(...[...element.querySelectorAll("h1, p, .inside-hero-actions button")].map((node) => {
         range.selectNodeContents(node);
         return range.getBoundingClientRect().right;
       }));
@@ -1879,13 +1895,15 @@
     if (action === "toggle-service-menu") {
       control.setAttribute("aria-expanded", String(control.getAttribute("aria-expanded") !== "true"));
     } else if (action === "navigate") {
-      if (control.dataset.view === "order" && getLastOrder()) state.lastOrderId = getLastOrder().id;
       setView(control.dataset.view, { targetId: control.dataset.target });
+    } else if (action === "review-evidence") {
+      state.sellerTargetKey = "product:" + control.dataset.productId;
+      state.planOutput = null;
+      state.planRequest = null;
+      storeValue("sellerTargetKey", state.sellerTargetKey);
+      setView("seller", { targetId: "dashboard" });
     } else if (action === "scroll-to") {
-      const target = document.getElementById(control.dataset.target);
-      if (state.view === "discover") target?.scrollIntoView({ behavior: "smooth", block: "start" });
-      else if (!target && control.closest(".inside-nav")) setView("discover", { targetId: control.dataset.target });
-      else showServiceSection(target, control.hasAttribute("data-focus"));
+      showServiceSection(document.getElementById(control.dataset.target), control.hasAttribute("data-focus"));
     } else if (action === "hero-month" || action === "pick-month") {
       const month = Number(control.dataset.month);
       if (!month || month < 1 || month > 12) return;
@@ -1893,12 +1911,13 @@
       state.draftMonth = month;
       state.storageWarning = !saveValue("month", month);
       renderApp();
+      ROOT.querySelector('[data-action="' + action + '"][data-month="' + month + '"]')?.focus({ preventScroll: true });
     } else if (action === "confirm-birth") {
       state.month = selectedMonth();
       state.draftMonth = state.month;
       state.storageWarning = !saveValue("month", state.month);
       renderApp();
-      document.getElementById("birth-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      showServiceSection(document.getElementById("birth-result"), true);
     } else if (action === "product-filter") {
       state.homeFilter = control.dataset.filter || "all";
       renderApp();
@@ -1958,7 +1977,9 @@
 
   function handleChange(event) {
     const target = event.target;
-    if (target.id === "box-count") {
+    if (target.id === "order-history") {
+      if (state.orders.some((order) => order.id === target.value)) setView("order", { orderId: target.value });
+    } else if (target.id === "box-count") {
       state.boxCount = state.boxType === "test" ? 1 : Math.max(1, Math.min(2, Number(target.value) || 1));
       renderApp();
     } else if (target.id === "test-campaign-select") {
@@ -2212,23 +2233,17 @@
   }
 
   document.addEventListener("click", handleClick);
-  ROOT.addEventListener("keydown", closeServiceMenu);
   ROOT.addEventListener("keydown", dismissServiceMenu);
   ROOT.addEventListener("focusout", dismissServiceMenu);
-  function homeSectionFromAddress() {
-    const target = window.location.hash.slice(1);
-    return PRIMARY_NAV.some((item) => item.target === target) ? target : undefined;
-  }
 
   function restoreRoute() {
-    const { view, boxType } = routeFromAddress();
-    const targetId = view === "discover" ? homeSectionFromAddress() : undefined;
-    if (state.view === view && boxType === (state.boxConfiguring ? state.boxType : null)) return;
-    setView(view, { targetId, recordNavigation: false, boxType });
+    if (window.location.href === renderedLocation) return;
+    const route = routeFromAddress();
+    setView(route.view, { ...route, recordNavigation: false });
   }
 
-  window.addEventListener("hashchange", restoreRoute);
-  window.addEventListener("popstate", restoreRoute);
+  window.addEventListener("hashchange", () => window.requestAnimationFrame(restoreRoute));
+  window.addEventListener("popstate", () => window.requestAnimationFrame(restoreRoute));
   document.addEventListener("change", handleChange);
   document.addEventListener("submit", handleSubmit);
   window.addEventListener("storage", (event) => {
@@ -2246,8 +2261,7 @@
   });
 
   renderApp();
-  if (state.view === "discover") {
-    const target = document.getElementById(homeSectionFromAddress());
-    if (target) window.requestAnimationFrame(() => showServiceSection(target, false));
+  if (initialRoute.targetId) {
+    window.requestAnimationFrame(() => showServiceSection(document.getElementById(initialRoute.targetId), false));
   }
 })();
