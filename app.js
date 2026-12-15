@@ -6,9 +6,9 @@
   const PREFIX = "herb-discovery.v1.";
   const BOX_ITEMS = 4;
   const BOX_PRICES = { basic: 24900, birthday: 27900, test: 27900 };
-  const VIEW_NAMES = ["discover", "taste", "products", "boxes", "order", "test-results", "seller"];
+  const VIEW_NAMES = ["discover", "taste", "products", "boxes", "order", "test-results", "seller", "popular"];
   const PRIMARY_NAV = window.HerbNavigation.items;
-  const HOME_SECTIONS = ["birth-experience", "test-results"];
+  const HOME_SECTIONS = ["birth-experience", "shop", "test-results"];
   const TASTE_SECTIONS = ["taste-test", "herb-go"];
   const TASTE_OPTIONS = ["구수함", "담백함", "향긋함", "쌉싸름함", "쌉쌀함", "풀 향", "상쾌함", "은은한 단맛", "새콤달콤", "깊은 단맛"];
   const AROMA_OPTIONS = ["향긋함", "진한 향", "담백한 향", "은은한 뿌리 향", "진한 풀 향", "시원한 향", "열매 향", "은은한 향"];
@@ -38,6 +38,7 @@
   const state = {
     view: initialRoute.view,
     orderId: initialRoute.orderId,
+    popularId: initialRoute.popularId,
     month: Number(loadValue("month", 10)) || 10,
     draftMonth: Number(loadValue("month", 10)) || 10,
     orders: Array.isArray(loadValue("orders", [])) ? loadValue("orders", []) : [],
@@ -75,6 +76,8 @@
   state.businessProducts = state.businessProducts.filter((product) => product && product.id && !DATA.products.some((entry) => entry.id === product.id));
   state.testCampaigns = state.testCampaigns.filter((campaign) => campaign && campaign.id && campaign.productId);
   let homeMotionCleanup = null;
+  let homeScroll = null;
+  let popularEntered = false;
   let detailOpener = null;
 
   const INSIDE_BOX_PART_IMAGES = {
@@ -273,7 +276,8 @@
     const [route, detail] = hash.startsWith("#/")
       ? hash.slice(2).split("/")
       : [hash ? "discover" : query.get("view"), query.get("box")];
-    const view = route === "explore" ? "taste" : VIEW_NAMES.includes(route) ? route : "discover";
+    const popularId = route === "popular" && DATA.popular.some((item) => item.id === detail) ? detail : null;
+    const view = route === "explore" ? "taste" : route === "popular" && !popularId ? "discover" : VIEW_NAMES.includes(route) ? route : "discover";
     const anchor = hash.slice(1);
     return {
       view,
@@ -281,19 +285,20 @@
         : view === "taste" && TASTE_SECTIONS.includes(detail) ? detail : undefined,
       boxType: view === "boxes" && Object.hasOwn(BOX_PRICES, detail) ? detail : null,
       orderId: view === "order" ? detail || null : null,
+      popularId,
     };
   }
 
-  function setView(view, { targetId, recordNavigation = true, boxType = null, orderId = null } = {}) {
+  function setView(view, { targetId, recordNavigation = true, boxType = null, orderId = null, popularId = null, historyState = null } = {}) {
     if (!VIEW_NAMES.includes(view)) return;
     if (recordNavigation) {
-      const detail = boxType || orderId || (view === "taste" && targetId);
+      const detail = boxType || orderId || popularId || (view === "taste" && targetId);
       const fragment = view === "discover" ? targetId || "" : "#/" + view + (detail ? "/" + detail : "");
       const url = new URL(window.location.href);
       url.searchParams.delete("view");
       url.searchParams.delete("box");
       url.hash = fragment;
-      if (url.href !== window.location.href) window.history.pushState(null, "", url);
+      if (url.href !== window.location.href) window.history.pushState(historyState, "", url);
     }
     renderedLocation = window.location.href;
     state.detail = null;
@@ -305,6 +310,7 @@
     }
     state.view = view;
     state.orderId = orderId;
+    state.popularId = popularId;
     renderApp();
     const target = targetId && document.getElementById(targetId);
     if (target) {
@@ -496,6 +502,22 @@
       </aside>`;
   }
 
+  function renderHerbHealth(herb) {
+    const health = herb.health;
+    if (!health) return "";
+    const sources = health.sources.map((source) => source.url
+      ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.label)}</a>`
+      : escapeHtml(source.label)).join(", ");
+    return `
+          <section class="birth-health" aria-labelledby="birth-health-title">
+            <h4 id="birth-health-title">건강에 이로운 점</h4>
+            <strong>${escapeHtml(health.part)}</strong>
+            <p>${escapeHtml(health.use)}</p>
+            <p class="birth-health-care"><b>주의</b>${escapeHtml(health.care)}</p>
+            <small>예로부터 전해 오는 쓰임이에요. 관련 상품의 효능을 뜻하지 않아요. 임신 중이거나 약을 먹고 있다면 의사·약사와 먼저 상담하세요.<br />출처 ${sources}</small>
+          </section>`;
+  }
+
   function renderBirthResult(herb, month = selectedMonth()) {
     const matchingProducts = productsForHerb(herb.id);
     const product = getProduct(herb.productId) || matchingProducts[0] || null;
@@ -511,7 +533,7 @@
           <h3 id="birth-result-title">${escapeHtml(herb.name)}</h3>
           <p class="birth-result-subtitle">${escapeHtml(herb.characterTitle)} · ${escapeHtml(herb.kind || "약초")}</p>
           <div class="chips" aria-label="맛과 향 정보">${tastes.map((taste) => `<span class="chip">${escapeHtml(taste)}</span>`).join("")}</div>
-          <div class="why"><b>선정 이유</b><span>${escapeHtml(herb.monthReasons?.[month] || herb.reason)}</span></div>
+          ${renderHerbHealth(herb)}
           <p class="birth-product-line">관련 상품 · <b>${product ? escapeHtml(product.name) : "연결 상품 없음"}</b> <span>${product ? money(product.price) : ""}</span></p>
           <div class="birth-result-actions">
             <button class="inside-btn" type="button" data-action="scroll-to" data-target="shop">관련 상품 보기</button>
@@ -540,6 +562,229 @@
       </article>`;
   }
 
+  function popularImage(item) {
+    return `/reference-assets/popular/${item.id}.webp`;
+  }
+
+  function renderPopular() {
+    return `
+        <section class="popular" id="popular" aria-labelledby="popular-title">
+          <div class="popular-wash" aria-hidden="true"></div>
+          <div class="popular-head"><h3 id="popular-title">요즘 많이 찾는 <br />약초 한 잔</h3><p>금산 약초로 만들 수 있는 인기 음료 세 가지예요. 카드를 누르면 상품 페이지 예시로 들어가요.</p><small>인기 근거는 2026년 언론 보도에 나온 판매 기록이에요.</small></div>
+          <ol class="popular-cards">
+            ${DATA.popular.map((item) => `<li><a class="popular-card" href="#/popular/${item.id}" data-action="open-popular" data-popular-id="${item.id}" draggable="false" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.proof.join(" "))}. 예시 페이지 보기"><span><img src="${popularImage(item)}" width="840" height="1120" alt="" draggable="false" /></span><b aria-hidden="true">${escapeHtml(item.name)}</b></a><p>${item.proof.map(escapeHtml).join("<br />")}</p></li>`).join("")}
+          </ol>
+        </section>`;
+  }
+
+  /* 카드에서 들어가는 빈 예시 페이지. 점선 칸을 실제 상품 내용으로 바꾸면 된다. */
+  function renderPopularPage() {
+    const index = DATA.popular.findIndex((entry) => entry.id === state.popularId);
+    const item = DATA.popular[index];
+    const next = DATA.popular[(index + 1) % DATA.popular.length];
+    const herbs = item.herbIds.map(getHerb).filter(Boolean);
+    return `
+      <main class="popular-page" style="--tint: ${item.color}; --tint-ink: ${item.ink}">
+        <div class="popular-page-wrap">
+          <button class="button button-outline" type="button" data-action="close-popular"><span aria-hidden="true">←</span> 인기 상품으로 돌아가기</button>
+          <div class="popular-one">
+            <img class="popular-hero" src="${popularImage(item)}" width="840" height="1120" alt="${escapeHtml(item.name)} 연출 이미지" />
+            <div class="popular-copy">
+              <h1>${escapeHtml(item.name)}</h1>
+              <ul class="popular-herbs" aria-label="들어가는 금산 약초">${herbs.map((herb) => `<li><img src="${herbImage(herb, true)}" width="280" height="280" alt="" />${escapeHtml(herb.shortName || herb.name)}</li>`).join("")}</ul>
+              <section class="popular-why"><h2>많이 찾는 이유</h2><p>${escapeHtml(item.why)}</p><p class="popular-source">출처 <a href="${escapeHtml(item.source.url)}" target="_blank" rel="noopener">${escapeHtml(item.source.label)}</a> · 금산 상품의 판매 기록은 아니에요.</p></section>
+              <section class="popular-blank"><h2>상품 내용</h2><p>아직 비어 있는 예시 페이지예요. 아래 칸에 상품 내용을 채우면 돼요.</p><ul><li>상품 소개</li><li>맛과 향</li><li>가격과 용량</li></ul></section>
+              <button class="button button-dark" type="button" data-action="open-popular" data-popular-id="${next.id}">다음: ${escapeHtml(next.name)}</button>
+            </div>
+          </div>
+        </div>
+      </main>`;
+  }
+
+  /* 그림이 커지며 페이지로 들어가고, 뒤로 가면 카드 자리로 돌아온다. */
+  function morphPopular(from, swap, findTarget) {
+    const rect = from?.getBoundingClientRect();
+    const source = rect && rect.bottom > 0 && rect.top < window.innerHeight ? from : null;
+    if (!document.startViewTransition || document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      swap();
+      return;
+    }
+    let target = null;
+    if (source) source.style.viewTransitionName = "popular-picture";
+    const transition = document.startViewTransition(() => {
+      if (source) source.style.viewTransitionName = "";
+      swap();
+      target = source && findTarget();
+      if (target) target.style.viewTransitionName = "popular-picture";
+    });
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {}).finally(() => { if (target) target.style.viewTransitionName = ""; });
+  }
+
+  const popularCard = (id) => ROOT.querySelector(`.popular-card[data-popular-id="${id}"]`);
+
+  function openPopular(id, control) {
+    const depth = state.view === "popular" ? window.history.state?.popularDepth || 0 : 0;
+    if (state.view === "discover") {
+      homeScroll = window.scrollY;
+      window.history.scrollRestoration = "manual";
+    }
+    morphPopular(control?.querySelector("img"), () => setView("popular", { popularId: id, historyState: { popularDepth: depth + 1 } }), () => ROOT.querySelector(".popular-hero"));
+  }
+
+  function returnToPopular(leave, id) {
+    morphPopular(ROOT.querySelector(".popular-hero"), () => {
+      leave();
+      if (homeScroll === null) document.getElementById("popular")?.scrollIntoView({ block: "center", behavior: "instant" });
+      else window.scrollTo({ top: homeScroll, behavior: "instant" });
+      homeScroll = null;
+      popularCard(id)?.focus({ preventScroll: true });
+    }, () => popularCard(id)?.querySelector("img"));
+  }
+
+  function closePopular() {
+    const depth = window.history.state?.popularDepth || 0;
+    if (depth && homeScroll !== null) window.history.go(-depth);
+    else returnToPopular(() => setView("discover"), state.popularId);
+  }
+
+  /* 카드 움직임: 커서가 가까울수록(0~1) 끌려오며 기울고, 옆 카드는 비켜주고, 카드 색이 배경에 번진다. */
+  function initPopularMotion() {
+    const panel = document.getElementById("popular");
+    if (!panel) return null;
+    const wash = panel.querySelector(".popular-wash");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clamp = (value) => Math.max(-1, Math.min(1, value));
+    const smooth = (value) => { const u = Math.max(0, Math.min(1, value)); return u * u * (3 - 2 * u); };
+    const cards = [...panel.querySelectorAll(".popular-card")].map((element, index) => ({
+      element, index, slot: element.parentElement, inner: element.firstElementChild, item: DATA.popular[index], phase: index * 1.7,
+      now: { x: 0, y: 0, r: 0, s: 1, a: 0, b: 0 }, speed: { x: 0, y: 0, r: 0, s: 0, a: 0, b: 0 },
+    }));
+    const glow = { x: 0, y: 0 };
+    let pointer = null;
+    let focused = null;
+    let width = 0;
+    let frame = 0;
+    let last = 0;
+    let started = 0;
+
+    function measure() {
+      const box = panel.getBoundingClientRect();
+      width = box.width;
+      cards.forEach((card) => {
+        const slot = card.slot.getBoundingClientRect();
+        card.w = card.element.offsetWidth;
+        card.h = card.element.offsetHeight;
+        card.x = slot.left - box.left + card.element.offsetLeft + card.w / 2;
+        card.y = slot.top - box.top + card.element.offsetTop + card.h / 2;
+      });
+    }
+
+    function draw(time, step, snap) {
+      const seconds = (time - started) / 1000;
+      const box = panel.getBoundingClientRect();
+      const mouse = pointer && { x: pointer.x - box.left, y: pointer.y - box.top };
+      const reach = Math.max(150, Math.min(width, 620) * .34);
+      let top = null;
+      cards.forEach((card) => {
+        card.dx = mouse ? mouse.x - card.x : 0;
+        card.dy = mouse ? mouse.y - card.y : 0;
+        card.near = focused === card.element ? 1 : mouse ? smooth(1 - Math.max(0, Math.hypot(card.dx, card.dy * .8) - card.w * .5) / reach) : 0;
+        if (focused === card.element) card.dx = card.dy = 0;
+        const distance = focused === card.element ? -1 : Math.hypot(card.dx / card.w, card.dy / card.h);
+        if (card.near > .5 && (!top || distance < top.distance)) top = Object.assign(card, { distance });
+      });
+      const driftX = mouse ? mouse.x / width - .5 : 0;
+      const driftY = mouse ? mouse.y / Math.max(1, box.height) - .5 : 0;
+      cards.forEach((card) => {
+        const near = card.near;
+        const active = card === top;
+        const goal = {
+          x: card.dx * .15 * near - driftX * 12 + Math.cos(seconds * .5 + card.phase) * 3,
+          y: card.dy * .15 * near - driftY * 12 + Math.sin(seconds * .8 + card.phase) * 5 * (1 - near * .7),
+          r: card.item.tilt * (1 - near * .8) + Math.sin(seconds * .6 + card.phase) * .9,
+          s: 1 + .05 * near + (active ? .08 : 0),
+          a: clamp(card.dy / card.h) * -15 * near,
+          b: clamp(card.dx / card.w) * 17 * near,
+        };
+        if (top && !active) {
+          const awayX = card.x - top.x;
+          const awayY = card.y - top.y;
+          const gap = Math.hypot(awayX, awayY) || 1;
+          const push = Math.max(0, 1 - gap / (top.w * 2.6)) * top.near * Math.min(34, card.w * .16);
+          goal.x += awayX / gap * push;
+          goal.y += awayY / gap * push;
+        }
+        Object.keys(goal).forEach((key) => {
+          if (calm) card.now[key] = key === "s" ? 1 + (active ? .04 : 0) : key === "r" ? card.item.tilt : 0;
+          else if (snap) { card.now[key] = goal[key]; card.speed[key] = 0; }
+          else if (seconds >= card.index * .07) {
+            card.speed[key] += ((goal[key] - card.now[key]) * (key === "s" ? 150 : 95) - card.speed[key] * (key === "s" ? 15 : 12.5)) * step;
+            card.now[key] += card.speed[key] * step;
+          }
+        });
+        const { x, y, r, s, a, b } = card.now;
+        card.element.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${r.toFixed(2)}deg) scale(${Math.max(.05, s).toFixed(4)})`;
+        card.inner.style.transform = `perspective(${Math.round(card.w * 3.4)}px) rotateX(${a.toFixed(2)}deg) rotateY(${b.toFixed(2)}deg)`;
+        card.element.style.zIndex = active ? "3" : "1";
+        card.element.classList.toggle("is-near", active);
+      });
+      const follow = calm || snap ? 1 : 1 - Math.exp(-step * 5);
+      const spot = top || cards[1];
+      glow.x += (spot.x - glow.x) * follow;
+      glow.y += (spot.y - glow.y) * follow;
+      wash.style.transform = `translate3d(${glow.x.toFixed(1)}px,${glow.y.toFixed(1)}px,0)`;
+      wash.classList.toggle("is-on", Boolean(top));
+      if (top) wash.style.backgroundColor = top.item.color;
+    }
+
+    function tick(time) {
+      const step = Math.min(.033, Math.max(0, (time - last) / 1000));
+      last = time;
+      draw(time, step, false);
+      frame = window.requestAnimationFrame(tick);
+    }
+    function run(on) {
+      if (on && !frame) {
+        last = performance.now();
+        if (!started) started = last;
+        popularEntered = true;
+        frame = window.requestAnimationFrame(tick);
+      } else if (!on && frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }
+
+    const onMove = (event) => { pointer = { x: event.clientX, y: event.clientY }; };
+    const onLeave = () => { pointer = null; };
+    const onUp = (event) => { if (event.pointerType !== "mouse") pointer = null; };
+    const onFocus = (event) => { const card = event.target.closest(".popular-card"); if (card?.matches(":focus-visible")) focused = card; };
+    const onBlur = () => { focused = null; };
+    panel.addEventListener("pointermove", onMove);
+    panel.addEventListener("pointerdown", onMove);
+    panel.addEventListener("pointerleave", onLeave);
+    panel.addEventListener("pointercancel", onLeave);
+    panel.addEventListener("pointerup", onUp);
+    panel.addEventListener("focusin", onFocus);
+    panel.addEventListener("focusout", onBlur);
+    const resize = new ResizeObserver(measure);
+    resize.observe(panel);
+    const sight = new IntersectionObserver(([entry]) => run(entry.isIntersecting), { rootMargin: "60px" });
+    sight.observe(panel);
+
+    measure();
+    draw(performance.now(), 0, true);
+    if (!popularEntered && !calm) {   // 처음 보일 때 한 번: 겹친 카드가 펼쳐진다
+      cards.forEach((card) => { card.now.x = (cards[1].x - card.x) * .8; card.now.s = .7; card.now.r = 0; });
+    }
+    return () => {
+      run(false);
+      resize.disconnect();
+      sight.disconnect();
+    };
+  }
+
   function renderHomeShop(herb) {
     const filter = state.homeFilter || "all";
     let products = availableProducts();
@@ -555,6 +800,7 @@
     return `
       <div class="inside-market"><section class="inside-catalog" id="shop" aria-labelledby="shop-title">
         <div class="inside-catalog-head"><div><div class="inside-eyebrow">GEUMSAN HERB · DISCOVERY CATALOG</div><h2 id="shop-title">다음 한 잔을<br />찾아보세요.</h2><p>상품을 한 번 경험한 뒤, 내 평가가 다음 신제품 기획의 근거가 됩니다.</p></div><button class="inside-text-link" type="button" data-action="navigate" data-view="products">전체 상품 보기 <span aria-hidden="true">↗</span></button></div>
+        ${renderPopular()}
         <div class="filters" role="group" aria-label="상품 종류 필터">
           ${filters.map(([key, label]) => `<button type="button" data-action="product-filter" data-filter="${escapeHtml(key)}" aria-pressed="${filter === key}">${escapeHtml(label)}</button>`).join("")}
         </div>
@@ -1467,6 +1713,7 @@
       order: renderOrder,
       "test-results": renderTestResults,
       seller: renderSeller,
+      popular: renderPopularPage,
     }[state.view]();
     ROOT.innerHTML = `${renderHeader()}${body}${renderFooter()}${renderDetailDialog()}${state.notice ? `<div class="toast-message" data-toast role="status">${escapeHtml(state.notice)}</div>` : ""}${state.storageWarning ? `<div class="toast-message" role="status">브라우저 저장에 실패했습니다. 이 탭을 닫으면 시연 데이터가 사라질 수 있습니다.</div>` : ""}`;
     /* 안내는 읽을 시간만큼 보여준 뒤 스스로 사라진다. */
@@ -1476,7 +1723,11 @@
     ROOT.classList.toggle("is-consumer-home", isHome);
     ROOT.classList.toggle("is-service-view", !isHome);
     ROOT.classList.toggle("service-shell", serviceNavigation);
-    if (isHome) homeMotionCleanup = initExplodedHome();
+    ROOT.classList.toggle("is-popular-page", state.view === "popular");
+    if (isHome) {
+      const stops = [initExplodedHome(), initPopularMotion()];
+      homeMotionCleanup = () => stops.forEach((stop) => stop?.());
+    }
     const dialog = document.getElementById("detail-dialog");
     dialog.addEventListener("close", () => {
       if (!dialog.isConnected) return;
@@ -1893,11 +2144,17 @@
     dismissServiceMenu(event);
     const control = event.target.closest("[data-action]");
     if (!control) return;
+    if (control.matches("a[href]") && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
     const action = control.dataset.action;
     if (action === "toggle-service-menu") {
       control.setAttribute("aria-expanded", String(control.getAttribute("aria-expanded") !== "true"));
     } else if (action === "navigate") {
       setView(control.dataset.view, { targetId: control.dataset.target });
+    } else if (action === "open-popular") {
+      event.preventDefault();
+      openPopular(control.dataset.popularId, control);
+    } else if (action === "close-popular") {
+      closePopular();
     } else if (action === "review-evidence") {
       state.sellerTargetKey = "product:" + control.dataset.productId;
       state.planOutput = null;
@@ -2240,10 +2497,18 @@
 
   function restoreRoute() {
     if (window.location.href === renderedLocation) return;
+    renderedLocation = window.location.href;   // popstate와 hashchange가 함께 와도 한 번만 옮긴다
     const route = routeFromAddress();
-    setView(route.view, { ...route, recordNavigation: false });
+    const apply = () => setView(route.view, { ...route, recordNavigation: false });
+    if (state.view === "popular" && route.view === "discover" && !route.targetId) returnToPopular(apply, state.popularId);
+    else if (state.view === "discover" && route.view === "popular") {
+      homeScroll = window.scrollY;
+      morphPopular(popularCard(route.popularId)?.querySelector("img"), apply, () => ROOT.querySelector(".popular-hero"));
+    } else apply();
   }
 
+  /* 예시 페이지를 오갈 때는 스크롤을 직접 되돌린다. 새로고침할 때는 브라우저가 기억한 자리를 쓴다. */
+  window.addEventListener("pagehide", () => { window.history.scrollRestoration = "auto"; });
   window.addEventListener("hashchange", () => window.requestAnimationFrame(restoreRoute));
   window.addEventListener("popstate", () => window.requestAnimationFrame(restoreRoute));
   document.addEventListener("change", handleChange);

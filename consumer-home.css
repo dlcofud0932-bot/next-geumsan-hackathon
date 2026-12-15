@@ -25,9 +25,6 @@
 .birth-result-subtitle { margin: 0 0 10px; color: var(--mute); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 8px 14px; border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 700; }
-.why { margin: 16px 0; padding: 16px; border: 1.5px solid var(--line); border-radius: 17px; color: var(--ink); }
-.why b { display: block; margin-bottom: 4px; color: var(--ink); }
-.why span { color: var(--mute); font-size: 12px; line-height: 1.6; }
 .birth-product-line { margin: 0 0 14px; color: var(--ink); font-size: 13px; }
 .birth-product-line span { color: var(--mute); font-weight: 700; }
 .birth-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
