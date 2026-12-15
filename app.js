@@ -651,12 +651,22 @@
       </aside>`;
   }
 
+  function renderHealthSources(health) {
+    return health.sources.map((source) => source.url
+      ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.label)}</a>`
+      : escapeHtml(source.label)).join(", ");
+  }
+
+  /* 상품 카드에 쓰는 원료 약초의 쓰임. 사업주가 직접 등록한 상품에는 붙이지 않고 입력한 맛 설명을 그대로 보여준다. */
+  function productHealth(product) {
+    if (product.source === "seller-input-demo") return null;
+    return product.health || getHerb(product.herbId)?.health || null;
+  }
+
   function renderHerbHealth(herb) {
     const health = herb.health;
     if (!health) return "";
-    const sources = health.sources.map((source) => source.url
-      ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${escapeHtml(source.label)}</a>`
-      : escapeHtml(source.label)).join(", ");
+    const sources = renderHealthSources(health);
     return `
           <section class="birth-health" aria-labelledby="birth-health-title">
             <h4 id="birth-health-title">건강에 이로운 점</h4>
@@ -695,18 +705,20 @@
       </article>`;
   }
 
-  /* 같은 포장 사진을 쓰는 상품도 구분되도록 원료 약초를 작게 보여준다. */
-  function renderHerbPhoto(herb) {
+  /* 전용 사진(products/{상품 id})이 없는 상품은 같은 포장 사진을 쓰므로, 원료 약초를 작게 겹쳐 구분한다. */
+  function renderHerbPhoto(herb, product) {
+    if (String(product.imageKey || "").startsWith("products/")) return "";
     return `<img class="inside-product-herb-photo" src="${herbImage(herb, true)}" width="280" height="280" alt="" loading="lazy" />`;
   }
 
   function renderCatalogCard(product, birthHerb, showBuy = true) {
     const herb = getHerb(product.herbId) || birthHerb || DATA.herbs[0];
+    const health = productHealth(product);
     const isBirthMatch = birthHerb && (product.herbId === birthHerb.id || (product.herbIds || []).includes(birthHerb.id));
     return `
       <article class="inside-product-card">
-        <div class="inside-product-visual"><button class="inside-product-image" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 보기"><img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} 시연 이미지" loading="lazy" /></button>${isBirthMatch ? '<span class="inside-product-tag">탄생 약초와 연결</span>' : ""}<span class="inside-product-format">${escapeHtml(product.format)}</span>${renderHerbPhoto(herb)}</div>
-        <div class="inside-product-copy"><span class="inside-product-herb">${escapeHtml(herb.name)} · ${escapeHtml(product.unit || product.format)}</span><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(product.flavor)}</p><div><strong>${money(product.price)}</strong><small>시연 예시 가격</small></div></div>
+        <div class="inside-product-visual"><button class="inside-product-image" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 보기"><img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} 시연 이미지" loading="lazy" /></button>${isBirthMatch ? '<span class="inside-product-tag">탄생 약초와 연결</span>' : ""}<span class="inside-product-format">${escapeHtml(product.format)}</span>${renderHerbPhoto(herb, product)}</div>
+        <div class="inside-product-copy"><span class="inside-product-herb">${escapeHtml(herb.name)} · ${escapeHtml(product.unit || product.format)}</span><h3>${escapeHtml(product.name)}</h3>${health ? `<p class="inside-product-health"><b>${escapeHtml(health.part)}</b>${escapeHtml(health.short)}</p>` : `<p>${escapeHtml(product.flavor)}</p>`}<div><strong>${money(product.price)}</strong><small>시연 예시 가격</small></div></div>
         <div class="inside-product-actions"><button class="inside-product-detail" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}">상품 정보</button>${showBuy ? `<button class="inside-product-buy" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${hasPurchasedProduct(product.id) ? "다시 구매" : "모의 구매"}</button>` : ""}</div>
       </article>`;
   }
@@ -953,6 +965,7 @@
         <div class="filters" role="group" aria-label="상품 종류 필터">
           ${filters.map(([key, label]) => `<button type="button" data-action="product-filter" data-filter="${escapeHtml(key)}" aria-pressed="${filter === key}">${escapeHtml(label)}</button>`).join("")}
         </div>
+        <p class="inside-health-note">카드의 건강 정보는 원료 약초가 예로부터 쓰여 온 내용이에요. 상품의 효능이 아니에요. 주의할 점은 상품 정보에서 확인하세요.</p>
         <div class="inside-product-grid">${products.length ? products.map((product) => renderCatalogCard(product, herb)).join("") : filter === "rec" && !hasPersonalizationSignals() ? `<div class="inside-empty-prompt"><span>상품 평가나 취향 설정을 남기면, 등록 상품 중에서 골라 추천해 드려요.</span><button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="taste">취향 설정하기</button></div>` : `<div class="inside-empty-prompt">선택한 조건에 맞는 등록 상품이 없어요.</div>`}</div>
         <p class="inside-section-note">상품 이름·가격·사진은 시연 예시입니다. 원산지와 생산자는 확인 자료 연결 전까지 미등록입니다.</p>
       </section></div>`;
@@ -1084,7 +1097,7 @@
         <div class="product-card-body">
           <div class="product-card-meta"><span>${escapeHtml(herb.name)}</span><span>${escapeHtml(product.format)}</span></div>
           <h3>${escapeHtml(product.name)}</h3>
-          <p class="product-note">${escapeHtml(product.flavor)}</p>
+          <p class="product-note">${escapeHtml(productHealth(product)?.part || product.flavor)}</p>
           <div class="product-card-bottom"><span class="product-price">${money(product.price)}<small>시연가</small></span><button class="small-arrow" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 정보">↗</button></div>
         </div>
       </article>`;
@@ -1097,12 +1110,12 @@
       <main class="page-shell service-catalog">
         ${renderServiceIntro({
           title: "금산 약초 상품",
-          description: "맛과 향을 비교해 보고, 마음에 드는 상품의 자세한 정보를 확인해 보세요.",
+          description: "원료 약초가 몸 어디에 쓰여 왔는지 살펴보고, 마음에 드는 상품의 맛과 향을 확인해 보세요.",
           actions: `<button class="button button-outline" type="button" data-action="navigate" data-view="taste" data-target="taste-test">내 취향으로 추천받기 <span aria-hidden="true">→</span></button>`,
         })}
         ${renderCatalogRecommendations()}
         <section class="section-block" aria-labelledby="all-products-title">
-          <div class="section-heading"><div><h2 id="all-products-title">상품 둘러보기</h2><p>${products.length}개 상품 · 상품 정보와 가격은 시연용이에요.</p></div><button class="text-button" type="button" data-action="navigate" data-view="boxes">발견 박스 보기 <span aria-hidden="true">→</span></button></div>
+          <div class="section-heading"><div><h2 id="all-products-title">상품 둘러보기</h2><p>${products.length}개 상품 · 상품 정보와 가격은 시연용이에요. 건강 정보는 원료 약초가 예로부터 쓰여 온 내용이고, 상품의 효능이 아니에요.</p></div><button class="text-button" type="button" data-action="navigate" data-view="boxes">발견 박스 보기 <span aria-hidden="true">→</span></button></div>
           <div class="inside-product-grid">${products.map((product) => renderCatalogCard(product, birthHerb, false)).join("")}</div>
         </section>
         <section class="quiet-info-panel"><span class="info-symbol">i</span><p>원산지, 생산자, 원재료 및 알레르기 정보는 실제 자료를 확인하기 전까지 미등록으로 표시합니다. 상품 상세에서 확인할 수 있어요.</p></section>
@@ -1160,7 +1173,7 @@
             <article class="recommended-product-card">
               <div class="recommended-rank">0${index + 1}</div>
               <button class="recommended-image" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}" aria-label="${escapeHtml(product.name)} 상세 보기">
-                <img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} · 시연 상품 이미지" loading="lazy" />${renderHerbPhoto(herb)}
+                <img src="${productImage(product, true)}" alt="${escapeHtml(product.name)} · 시연 상품 이미지" loading="lazy" />${renderHerbPhoto(herb, product)}
               </button>
               <div class="recommended-copy"><span class="eyebrow">${escapeHtml(herb.name)} · ${escapeHtml(product.format)}</span><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(explanation)}</p><span class="recommend-score">${scoreLabel} ${score}점</span><strong>${money(product.price)} <small>시연가</small></strong></div>
               <div class="recommended-actions"><button class="button button-outline" type="button" data-action="open-product" data-product-id="${escapeHtml(product.id)}">상품 정보</button><button class="button button-dark" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${state.orders.some((order) => order.productId === product.id || (order.boxes || []).some((box) => (box.productIds || []).includes(product.id))) ? "다시 구매" : "시연 구매"}</button></div>
@@ -1927,13 +1940,14 @@
     const product = getProduct(state.detail.id);
     if (!product) return `<dialog class="detail-dialog" id="detail-dialog"></dialog>`;
     const herb = getHerb(product.herbId) || DATA.herbs[0];
+    const health = productHealth(product);
     const actionsFirst = state.view === "taste";
     const orderActions = `<div class="dialog-order-actions"><button class="button button-dark full-width" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${hasPurchasedProduct(product.id) ? "다시 구매하기" : "시연 구매하기"} · ${money(product.price)}</button><button class="button button-outline full-width" type="button" data-action="navigate" data-view="boxes">랜덤박스에서 발견하기</button></div>`;
     return `
       <dialog class="detail-dialog product-dialog" id="detail-dialog" aria-labelledby="dialog-title">
         <form method="dialog"><button class="dialog-close" aria-label="닫기">×</button></form>
         <div class="dialog-product-grid"><div class="dialog-product-art">${productArtwork(product, herb)}</div><div class="dialog-product-info"><span class="eyebrow">${escapeHtml(herb.name)} · ${escapeHtml(product.format)}</span><h2 id="dialog-title">${escapeHtml(product.name)}</h2><p class="dialog-price">${money(product.price)} <small>시연가 · 실제 판매 가격 아님</small></p><span class="demo-badge">시연 상품 정보</span></div></div>
-        <div class="dialog-body">${actionsFirst ? orderActions : ""}<dl class="product-detail-list"><div><dt>주원료</dt><dd>${escapeHtml(product.ingredients)}</dd></div><div><dt>상품 형태·용량</dt><dd>${escapeHtml(product.format)} · ${escapeHtml(product.unit || "단위 미등록")}</dd></div><div><dt>맛</dt><dd>${escapeHtml(product.flavor)}</dd></div><div><dt>향</dt><dd>${escapeHtml(product.aroma)}</dd></div><div><dt>브랜드</dt><dd>${product.brand ? escapeHtml(product.brand) : "미등록 · 자료 연결 대기"}</dd></div><div><dt>원산지</dt><dd>${product.origin ? escapeHtml(product.origin) : "미등록 · 자료 연결 대기"}</dd></div><div><dt>생산자</dt><dd>${product.producer ? escapeHtml(product.producer) : "미등록 · 자료 연결 대기"}</dd></div><div><dt>알레르기</dt><dd>${product.allergens ? escapeHtml(product.allergens) : "미등록 · 실제 표시사항 확인 필요"}</dd></div></dl><p class="dialog-source-note">시연가와 기본 상품 정보는 출처 교체 전 예시입니다. 건강 효능 정보는 제공하지 않습니다.</p>${actionsFirst ? "" : orderActions}</div>
+        <div class="dialog-body">${actionsFirst ? orderActions : ""}<dl class="product-detail-list"><div><dt>주원료</dt><dd>${escapeHtml(product.ingredients)}</dd></div><div><dt>상품 형태·용량</dt><dd>${escapeHtml(product.format)} · ${escapeHtml(product.unit || "단위 미등록")}</dd></div><div><dt>맛</dt><dd>${escapeHtml(product.flavor)}</dd></div><div><dt>향</dt><dd>${escapeHtml(product.aroma)}</dd></div>${health ? `<div><dt>약초의 쓰임</dt><dd><b>${escapeHtml(health.part)}</b><br />${escapeHtml(health.short)}</dd></div><div><dt>주의할 점</dt><dd>${escapeHtml(health.care)}</dd></div><div><dt>쓰임 출처</dt><dd>${renderHealthSources(health)}</dd></div>` : ""}<div><dt>브랜드</dt><dd>${product.brand ? escapeHtml(product.brand) : "미등록 · 자료 연결 대기"}</dd></div><div><dt>원산지</dt><dd>${product.origin ? escapeHtml(product.origin) : "미등록 · 자료 연결 대기"}</dd></div><div><dt>생산자</dt><dd>${product.producer ? escapeHtml(product.producer) : "미등록 · 자료 연결 대기"}</dd></div><div><dt>알레르기</dt><dd>${product.allergens ? escapeHtml(product.allergens) : "미등록 · 실제 표시사항 확인 필요"}</dd></div></dl><p class="dialog-source-note">시연가와 기본 상품 정보는 출처 교체 전 예시입니다. ${health ? "약초의 쓰임은 예로부터 전해 오는 내용이며, 이 상품의 효능이 아니에요. 임신 중이거나 약을 먹고 있다면 의사·약사와 먼저 상담하세요." : "건강 효능 정보는 제공하지 않습니다."}</p>${actionsFirst ? "" : orderActions}</div>
       </dialog>`;
   }
 

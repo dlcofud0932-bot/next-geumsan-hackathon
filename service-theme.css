@@ -415,6 +415,10 @@
   font-size: 11px;
 }
 
+.service-catalog .inside-product-copy > .inside-product-health {
+  font-size: 13px;
+}
+
 .service-catalog .inside-product-herb {
   color: var(--leaf);
 }

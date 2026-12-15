@@ -38,7 +38,8 @@ window.HERB_DATA = {
       note: "상품명, 가격, 맛, 향, 포장 이미지는 첨부 시안의 시연 예시입니다.",
     },
   },
-  /* health: 전통적으로 전해 오는 쓰임. 상품의 효능이 아니며, 문장을 바꿀 때는 sources의 자료와 care(주의)를 함께 확인한다. */
+  /* health: 전통적으로 전해 오는 쓰임. 상품의 효능이 아니며, 문장을 바꿀 때는 sources의 자료와 care(주의)를 함께 확인한다.
+     short는 상품 카드·상품 정보 창에 쓰는 한 줄이다. 상품 옆에 놓이므로 병이나 증상 이름을 쓰지 않는다. */
   herbs: [
     {
       id: "hwanggi",
@@ -58,6 +59,7 @@ window.HERB_DATA = {
       reason: "출하시기 후보 중 가을에 수확해 말리고 가공하는 예시로 연결했습니다. 실제 월별 대표 약초는 자료 확인이 필요합니다.",
       health: {
         part: "온몸의 기운과 땀",
+        short: "기운을 돋우고 땀을 다스리는 데 써 온 뿌리예요.",
         use: "쉽게 지치거나 기운이 없을 때, 땀을 많이 흘릴 때 써 온 뿌리예요. 인삼 대신 쓰기도 했고 닭과 함께 달여 먹었어요.",
         care: "열이 심할 때는 쓰지 않아요. 항응고제·면역억제제·혈압약·이뇨제를 먹는다면 먼저 상담하세요.",
         sources: [{ label: "한국민족문화대백과사전 황기", url: "https://encykorea.aks.ac.kr/Article/E0065094" }, { label: "MSD 매뉴얼 황기", url: "https://www.msdmanuals.com/ko/home/%ED%8A%B9%EB%B3%84-%EC%A3%BC%EC%A0%9C/%EC%8B%9D%EC%9D%B4-%EB%B3%B4%EC%B6%A9%EC%A0%9C-%EB%B0%8F-%EB%B9%84%ED%83%80%EB%AF%BC/%ED%99%A9%EA%B8%B0" }],
@@ -85,6 +87,7 @@ window.HERB_DATA = {
       reason: "출하시기 후보에서 가을(10·11월) 약초로 예시를 골랐습니다. 출생 월은 취향 분석 결과가 아닙니다.",
       health: {
         part: "혈액순환과 여성 건강",
+        short: "피를 보하고 순환을 돕는 데 써 온 뿌리예요.",
         use: "피를 보하고 순환을 돕는 약재로 여겨, 생리통이 있거나 생리가 고르지 않을 때 써 왔어요. 장을 부드럽게 해 변비에도 썼어요.",
         care: "자궁출혈이 심할 때는 쓰지 않아요. 오래 또는 많이 먹는 것도 피하세요.",
         sources: [{ label: "한국민족문화대백과사전 당귀", url: "https://encykorea.aks.ac.kr/Article/E0013871" }],
@@ -112,6 +115,7 @@ window.HERB_DATA = {
       reason: "3월 출하캘린더 후보에는 햇도라지·더덕·쑥이 있습니다. 그중 햇도라지를 시연 약초로 연결했습니다.",
       health: {
         part: "목과 기관지",
+        short: "목을 편안하게 하는 데 써 온 뿌리예요.",
         use: "기침과 가래가 있거나 목이 부었을 때 써 온 뿌리예요. 쌉쌀한 맛을 내는 사포닌이 들어 있어요.",
         care: "기침이나 가래가 오래가면 병원에서 원인을 먼저 확인하세요.",
         sources: [{ label: "농촌진흥청 도라지", url: "https://www.rda.go.kr/middlePopOpenPopNongsaroDBView.do?no=1728" }],
@@ -138,6 +142,7 @@ window.HERB_DATA = {
       reason: "4월 출하캘린더 후보에는 햇도라지·더덕·쑥 등이 있습니다. 그중 더덕을 시연 약초로 연결했습니다.",
       health: {
         part: "폐와 기관지",
+        short: "폐와 기관지를 촉촉하게 하는 데 써 온 뿌리예요.",
         use: "폐와 기관지를 촉촉하게 하고 가래를 삭이는 데 써 온 뿌리예요. 사포닌과 비타민 B군, 칼슘, 섬유질이 들어 있어요.",
         care: "기침이나 가래가 오래가면 병원에서 원인을 먼저 확인하세요.",
         sources: [{ label: "농촌진흥청 더덕", url: "https://www.rda.go.kr/webzine/2021/02/sub4-3.html" }],
@@ -164,6 +169,7 @@ window.HERB_DATA = {
       reason: "5월 출하캘린더 후보 중 쑥을 월별 약초 예시로 연결했습니다.",
       health: {
         part: "차가운 아랫배",
+        short: "아랫배를 따뜻하게 하는 데 써 온 잎이에요.",
         use: "몸을 따뜻하게 하고 피를 멎게 하는 약재로 여겨, 아랫배가 차고 아프거나 생리통이 있을 때 써 왔어요. 뜸의 재료로도 써요.",
         care: "몸에 열이 많은 사람에게는 맞지 않는다고 전해요. 쑥이나 국화과 꽃가루에 알레르기가 있다면 조심하세요.",
         sources: [{ label: "한국민족문화대백과사전 쑥", url: "https://encykorea.aks.ac.kr/Article/E0034188" }, { label: "약학정보원 애엽" }, { label: "국화과 알레르기 연구(2024)", url: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11433692/" }],
@@ -190,6 +196,7 @@ window.HERB_DATA = {
       reason: "6월 출하캘린더 후보 중 박하를 월별 약초 예시로 연결했습니다.",
       health: {
         part: "머리와 목, 더부룩한 속",
+        short: "머리와 목을 시원하게 하는 데 써 온 잎이에요.",
         use: "감기로 머리가 아프거나 목이 부었을 때, 소화가 안 되고 배가 더부룩할 때 써 온 잎이에요. 시원한 향은 멘톨에서 나와요.",
         care: "담낭 질환이 있다면 먹기 전에 상담하세요.",
         sources: [{ label: "한국민족문화대백과사전 박하", url: "https://encykorea.aks.ac.kr/Article/E0021342" }, { label: "약학정보원 박하" }],
@@ -216,6 +223,7 @@ window.HERB_DATA = {
       reason: "7월 출하캘린더 후보 중 익모초를 월별 약초 예시로 연결했습니다.",
       health: {
         part: "여성 건강과 붓기",
+        short: "붓기를 덜고 여성 건강을 돌보는 데 써 온 약초예요.",
         use: "이름이 ‘어머니에게 이로운 풀’이라는 뜻이에요. 생리가 고르지 않을 때나 출산 뒤에, 몸이 부었을 때 써 왔어요.",
         care: "자궁을 수축시키는 작용이 있어 임신 중에는 먹으면 안 돼요.",
         sources: [{ label: "조선왕조실록사전 익모초", url: "https://dh.aks.ac.kr/sillokwiki/index.php/%EC%9D%B5%EB%AA%A8%EC%B4%88(%E7%9B%8A%E6%AF%8D%E8%8D%89)" }, { label: "약학정보원 익모초" }],
@@ -242,6 +250,7 @@ window.HERB_DATA = {
       reason: "8월 출하캘린더 후보 중 감초(잎)를 월별 약초 예시로 연결했습니다.",
       health: {
         part: "목과 위장",
+        short: "목과 속을 편안하게 하는 데 써 온 뿌리예요.",
         use: "목이 아프거나 기침이 날 때, 배가 아플 때 써 온 약재예요. 약으로는 잎이 아니라 뿌리를 써요.",
         care: "많이 먹으면 혈압이 오르고 칼륨이 떨어질 수 있어요. 임신 중이거나 고혈압·심장 질환이 있을 때, 와파린·디곡신·이뇨제를 먹을 때는 피하세요.",
         sources: [{ label: "한국민족문화대백과사전 감초", url: "https://encykorea.aks.ac.kr/Article/E0000864" }, { label: "MSD 매뉴얼 감초", url: "https://www.msdmanuals.com/ko/home/%ED%8A%B9%EB%B3%84-%EC%A3%BC%EC%A0%9C/%EC%8B%9D%EC%9D%B4-%EB%B3%B4%EC%B6%A9%EC%A0%9C-%EB%B0%8F-%EB%B9%84%ED%83%80%EB%AF%BC/%EA%B0%90%EC%B4%88" }],
@@ -268,6 +277,7 @@ window.HERB_DATA = {
       reason: "9월 출하캘린더 후보 중 오미자를 월별 약초 예시로 연결했습니다.",
       health: {
         part: "폐와 마른 목",
+        short: "목마름을 달래고 폐를 돌보는 데 써 온 열매예요.",
         use: "기침이 이어지거나 목이 마를 때, 땀을 많이 흘릴 때 써 온 열매예요. 『동의보감』에는 다섯 가지 맛이 저마다 다른 장기를 돕는다고 적혀 있어요.",
         care: "폐에 열이 심할 때는 쓰지 않는다고 해요. 자궁을 수축시키는 작용도 알려져 있어 임신 중이라면 먼저 상담하세요.",
         sources: [{ label: "산림청 오미자", url: "https://www.forest.go.kr/kfs/images/data/down/imsan/%EC%98%A4%EB%AF%B8%EC%9E%90.pdf" }, { label: "약학정보원 오미자" }],
@@ -294,6 +304,7 @@ window.HERB_DATA = {
       reason: "겨울은 생약초 수확보다 가을(10·11월)에 거둔 약초를 말리고 가공하는 예시로 지황을 연결했습니다.",
       health: {
         part: "피와 허리, 무릎",
+        short: "피를 보하고 허리와 무릎을 돌보는 데 써 온 뿌리예요.",
         use: "쪄서 말린 숙지황은 피를 보하는 약재로 여겨, 어지럽거나 귀가 울릴 때, 허리와 무릎에 힘이 없을 때 써 왔어요.",
         care: "끈적해서 소화가 잘 안될 수 있어요. 속이 자주 더부룩하거나 변이 묽다면 조심하세요.",
         sources: [{ label: "한국민족문화대백과사전 지황", url: "https://encykorea.aks.ac.kr/Article/E0054475" }, { label: "약학정보원 숙지황" }],
@@ -331,42 +342,49 @@ window.HERB_DATA = {
     {
       id: "danggui-tea", herbId: "danggui", name: "당귀 블렌딩 티", format: "차", unit: "티백 10입", price: 12900,
       ingredients: "당귀 (시연용 상품 정보)", flavor: "향긋함 (시연 예시)", aroma: "진한 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "pouch", available: true, demo: true,
+      imageKey: "products/danggui-tea", available: true, demo: true,
     },
     {
       id: "omija-extract", herbId: "omija", name: "오미자 원액", format: "원액", unit: "500ml", price: 18500,
       ingredients: "오미자 (시연용 상품 정보)", flavor: "새콤달콤 (시연 예시)", aroma: "열매 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "bottle", available: true, demo: true,
+      imageKey: "products/omija-extract", available: true, demo: true,
     },
     {
       id: "doraji-syrup", herbId: "doraji", name: "도라지청", format: "청", unit: "300g", price: 16000,
       ingredients: "햇도라지 (시연용 상품 정보)", flavor: "달큰하고 쌉쌀한 맛 (시연 예시)", aroma: "은은한 뿌리 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "bottle", available: true, demo: true,
+      imageKey: "products/doraji-syrup", available: true, demo: true,
     },
     {
       id: "hwanggi-tea", herbId: "hwanggi", name: "황기 보리차", format: "차", unit: "티백 15입", price: 9900,
       ingredients: "황기 (시연용 상품 정보)", flavor: "구수함 (시연 예시)", aroma: "담백한 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "pouch", available: true, demo: true,
+      imageKey: "products/hwanggi-tea", available: true, demo: true,
     },
     {
       id: "jiwhang-tea", herbId: "jiwhang", name: "숙지황차", format: "차", unit: "티백 10입", price: 13500,
       ingredients: "숙지황 (시연용 상품 정보)", flavor: "깊은 단맛 (시연 예시)", aroma: "은은한 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "pouch", available: true, demo: true,
+      imageKey: "products/jiwhang-tea", available: true, demo: true,
     },
     {
       id: "deodeok-chips", herbId: "deodeok", name: "더덕 칩", format: "스낵", unit: "40g", price: 6500,
       ingredients: "더덕 (시연용 상품 정보)", flavor: "고소함 (시연 예시)", aroma: "향긋함 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "pouch", available: true, demo: true,
+      imageKey: "products/deodeok-chips", available: true, demo: true,
     },
     {
       id: "mugwort-rice-tea", herbId: "mugwort", name: "쑥 현미차", format: "차", unit: "티백 15입", price: 8900,
       ingredients: "쑥·현미 (시연용 상품 정보)", flavor: "풀 향 (시연 예시)", aroma: "진한 풀 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "pouch", available: true, demo: true,
+      imageKey: "products/mugwort-rice-tea", available: true, demo: true,
     },
     {
       id: "summer-herb-blend", herbId: "mint", herbIds: ["mint", "motherwort", "licorice"], name: "여름 약초 블렌딩", format: "차", unit: "티백 10입", price: 11900,
       ingredients: "박하·익모초·감초 (시연용 상품 정보)", flavor: "상쾌함 (시연 예시)", aroma: "시원한 향 (시연 예시)", origin: null, producer: null, allergens: null,
-      imageKey: "pouch", available: true, demo: true,
+      /* 세 가지 약초를 섞은 상품이라 쓰임과 주의를 따로 적는다. */
+      health: {
+        part: "머리와 목, 더부룩한 속",
+        short: "박하는 머리와 목을 시원하게, 감초는 속을 편안하게 하는 데 써 왔어요.",
+        care: "익모초가 들어 있어 임신 중에는 마시면 안 돼요. 감초도 들어 있어 고혈압이나 심장 질환이 있거나 와파린·디곡신·이뇨제를 먹는다면 피하세요.",
+        sources: [{ label: "한국민족문화대백과사전 박하", url: "https://encykorea.aks.ac.kr/Article/E0021342" }, { label: "한국민족문화대백과사전 감초", url: "https://encykorea.aks.ac.kr/Article/E0000864" }, { label: "MSD 매뉴얼 감초", url: "https://www.msdmanuals.com/ko/home/%ED%8A%B9%EB%B3%84-%EC%A3%BC%EC%A0%9C/%EC%8B%9D%EC%9D%B4-%EB%B3%B4%EC%B6%A9%EC%A0%9C-%EB%B0%8F-%EB%B9%84%ED%83%80%EB%AF%BC/%EA%B0%90%EC%B4%88" }, { label: "약학정보원 익모초" }],
+      },
+      imageKey: "products/summer-herb-blend", available: true, demo: true,
     },
     /* 이전 시연 주문을 새 상품목록에서도 열 수 있도록 남긴 비판매 예시 */
     { id: "danggui-drink", herbId: "danggui", name: "당귀 데일리 음료", format: "액상 음료", unit: "시연 구성", price: 4200, ingredients: "당귀 (구버전 시연 상품)", flavor: "부드럽고 담백한 맛 (시연 예시)", aroma: "가벼운 허브 향 (시연 예시)", origin: null, producer: null, allergens: null, imageKey: "bottle", available: false, demo: true },

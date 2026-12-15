@@ -202,6 +202,7 @@
 .product-detail-list > div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #e5e6dd; font-size: 11px; }
 .product-detail-list dt { color: #7c8677; }
 .product-detail-list dd { margin: 0; color: #4b5948; }
+.product-detail-list a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .dialog-body > .button { margin-top: 17px; }
 
 /* 판매자: 평가 통계와 기획/브랜딩 결과 */
