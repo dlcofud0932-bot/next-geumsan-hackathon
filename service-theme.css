@@ -47,30 +47,7 @@
   --service-button-hover: color-mix(in srgb, var(--sand) 85%, var(--ink));
 }
 
-.is-service-view .inside-top {
-  --sub: var(--ink);
-  --cta: transparent;
-  --cta-ink: var(--ink);
-}
-
-.service-header .service-menu-toggle {
-  display: none;
-}
-
-.is-service-view .inside-nav button[aria-current] {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: var(--leaf);
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-}
-
-.is-service-view .service-mobile-menu {
-  display: none;
-}
-
-.is-service-view > :is(.page-shell, .seller-shell),
-.is-service-view .service-mobile-menu {
+.is-service-view > :is(.page-shell, .seller-shell) {
   width: min(100% - 2 * var(--service-gutter), var(--service-width));
   margin-inline: auto;
 }
@@ -1016,69 +993,6 @@
 @media (max-width: 699px) {
   .service-shell {
     --service-field-size: 16px;
-  }
-
-  .service-header .service-menu-toggle {
-    display: inline-grid;
-    place-content: center;
-    min-height: 44px;
-    padding-inline: 7px;
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .service-header .service-menu-toggle[aria-expanded="true"] {
-    color: var(--leaf);
-  }
-
-  .service-header .service-menu-toggle[aria-expanded="true"] + .inside-nav {
-    position: absolute;
-    inset: var(--hd-header-height) 0 auto;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    justify-content: start;
-    gap: 4px 12px;
-    max-height: calc(100dvh - var(--hd-header-height));
-    padding: 10px var(--service-gutter) 14px;
-    overflow: auto;
-    border-bottom: 1px solid var(--line);
-    background: var(--bg);
-  }
-
-  .service-header .inside-nav button {
-    min-height: 44px;
-    padding-inline: 8px;
-    text-align: left;
-  }
-
-  .service-header .inside-nav button:focus-visible {
-    outline-offset: calc(-1 * var(--service-ring));
-  }
-
-  .is-service-view .service-mobile-menu {
-    display: block;
-    margin-top: 12px;
-  }
-
-  .is-service-view .service-mobile-menu summary {
-    width: fit-content;
-    min-height: var(--service-control);
-    padding: 10px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--service-field-radius);
-    cursor: pointer;
-    font-size: 14px;
-  }
-
-  .is-service-view .service-mobile-menu .inside-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 4px 15px;
-    padding: 8px 12px 0;
   }
 
   .is-service-view > :is(.page-shell, .seller-shell) {

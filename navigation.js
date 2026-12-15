@@ -1,8 +1,14 @@
-/* 메인과 하위 화면, 기존 /herb/ 랜딩이 함께 쓰는 단일 GNB 구성입니다. */
+/* 서비스 메뉴와 기존 /herb/ 랜딩의 헤더 구성입니다. */
 (function () {
   "use strict";
 
   const ITEMS = [
+    { label: "탄생 약초", action: "navigate", view: "discover", target: "birth-experience" },
+    { label: "상품 둘러보기", action: "navigate", view: "products" },
+    { label: "발견 박스", action: "navigate", view: "boxes" },
+  ];
+
+  const LEGACY_ITEMS = [
     { key: "game", label: "약초GO" },
     { key: "birth", label: "탄생 약초", href: "/#birth-experience", action: "scroll-to", target: "birth-experience" },
     { key: "taste", label: "취향·도감", href: "/#/taste", action: "navigate", view: "taste", current: ["taste"] },
@@ -11,8 +17,8 @@
     { key: "seller", label: "사업주", href: "/#/seller", action: "navigate", view: "seller", current: ["seller"] },
   ];
 
-  function renderHeader(view = "discover") {
-    const menu = ITEMS.map((item) => {
+  function renderLegacyHeader(view = "discover") {
+    const menu = LEGACY_ITEMS.map((item) => {
       if (!item.href) return `<button type="button" class="inside-nav-link" disabled>${item.label}</button>`;
       const active = item.current?.includes(view);
       return `<a class="inside-nav-link${active ? " is-active" : ""}" href="${item.href}"${active ? ' aria-current="page"' : ""}>${item.label}</a>`;
@@ -26,8 +32,8 @@
       </header>`;
   }
 
-  window.HerbNavigation = { renderHeader, items: ITEMS };
+  window.HerbNavigation = { items: ITEMS };
 
   const legacyMount = document.getElementById("global-site-navigation");
-  if (legacyMount) legacyMount.innerHTML = renderHeader("discover");
+  if (legacyMount) legacyMount.innerHTML = renderLegacyHeader("discover");
 })();
