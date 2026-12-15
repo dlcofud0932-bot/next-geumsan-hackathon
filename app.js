@@ -7,14 +7,7 @@
   const BOX_ITEMS = 4;
   const BOX_PRICES = { basic: 24900, birthday: 27900, test: 27900 };
   const VIEW_NAMES = ["discover", "taste", "products", "boxes", "order", "test-results", "seller"];
-  const PRIMARY_NAV = [
-    { label: "약초GO" },
-    { label: "탄생 약초", action: "scroll-to", target: "birth-experience" },
-    { label: "취향·도감", action: "navigate", view: "taste", current: ["taste"] },
-    { label: "발견 박스", action: "choose-box", boxType: "basic", current: ["boxes", "order"] },
-    { label: "신제품 테스트", action: "scroll-to", target: "test-results", current: ["test-results"] },
-    { label: "사업주", action: "navigate", view: "seller", current: ["seller"] },
-  ];
+  const PRIMARY_NAV = window.HerbNavigation.items;
   const TASTE_OPTIONS = ["구수함", "담백함", "향긋함", "쌉싸름함", "쌉쌀함", "풀 향", "상쾌함", "은은한 단맛", "새콤달콤", "깊은 단맛"];
   const AROMA_OPTIONS = ["향긋함", "진한 향", "담백한 향", "은은한 뿌리 향", "진한 풀 향", "시원한 향", "열매 향", "은은한 향"];
   const FORM_OPTIONS = ["차", "원액", "청", "스낵"];
@@ -257,7 +250,11 @@
   }
 
   function routeFromAddress() {
-    const [route, box] = window.location.hash.startsWith("#/") ? window.location.hash.slice(2).split("/") : [];
+    const { hash, search } = window.location;
+    const query = new URLSearchParams(search);
+    const [route, box] = hash.startsWith("#/")
+      ? hash.slice(2).split("/")
+      : [hash ? "discover" : query.get("view"), query.get("box")];
     const view = route === "explore" ? "taste" : route;
     return {
       view: VIEW_NAMES.includes(view) ? view : "discover",
@@ -269,9 +266,11 @@
     if (!VIEW_NAMES.includes(view)) return;
     if (recordNavigation && (view !== "discover" || state.view !== "discover")) {
       const fragment = view === "discover" ? (targetId ? `#${targetId}` : "") : `#/${view}${boxType ? `/${boxType}` : ""}`;
-      if (fragment !== window.location.hash) {
-        window.history.pushState(null, "", window.location.pathname + window.location.search + fragment);
-      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete("view");
+      url.searchParams.delete("box");
+      url.hash = fragment;
+      if (url.href !== window.location.href) window.history.pushState(null, "", url);
     }
     state.detail = null;
     detailOpener = null;
@@ -762,7 +761,7 @@
           ${lastHerb ? `
             <article class="herbgo-found-card tone-${escapeHtml(lastHerb.color)}"><div class="herbgo-character">${characterSvg(lastHerb, "herbgo-character-svg")}</div><div class="herbgo-found-copy"><span class="eyebrow">NEW HERB FOUND · 시연 발견 기록</span><h3>${escapeHtml(lastHerb.name)}</h3><p>${escapeHtml(lastHerb.characterTitle)}</p><div class="herbgo-tastes">${(lastHerb.tastes || []).map((taste) => `<span>${escapeHtml(taste)}</span>`).join("")}</div><button class="text-button" type="button" data-action="open-herb" data-herb-id="${escapeHtml(lastHerb.id)}">약초 이야기 보기 <span aria-hidden="true">↗</span></button>${lastProduct ? `<button class="button button-outline full-width" type="button" data-action="open-product" data-product-id="${escapeHtml(lastProduct.id)}">관련 상품 · ${escapeHtml(lastProduct.name)}</button>` : `<p class="herbgo-no-product">연결된 판매 상품이 없습니다.</p>`}</div></article>` : `<div class="herbgo-first-state"><span class="herbgo-first-mark">ROOT</span><h3>다음 발견의 주인공은?</h3><p>버튼을 눌러 금산 약초를 하나 발견해 보세요.</p></div>`}
         </div>
-        <div class="herb-dex" aria-labelledby="herb-dex-title"><div class="herb-dex-heading"><div><span class="eyebrow">MY HERB DEX</span><h3 id="herb-dex-title">나의 약초 도감</h3></div><span class="dex-count">${discoveredIds.length} / ${DATA.herbs.length}</span></div><div class="herb-dex-grid">${DATA.herbs.map((herb) => { const found = discoveredIds.includes(herb.id); const birth = getBirthHerb() && getBirthHerb().id === herb.id; return `<button class="herb-dex-card ${found ? "is-found" : "is-locked"}" type="button" data-action="open-herb" data-herb-id="${escapeHtml(herb.id)}" aria-label="${escapeHtml(herb.name)} ${found ? "발견" : "미발견"} 약초 정보 보기"><span class="herb-dex-art ${found ? `tone-${escapeHtml(herb.color)}` : ""}">${found ? characterSvg(herb, "herb-dex-character") : `<span class="herb-dex-question">?</span>`}</span><span class="herb-dex-name">${escapeHtml(herb.name)}</span><span class="herb-dex-status">${birth ? "탄생 약초" : found ? "발견 완료" : "미발견"}</span></button>`; }).join("")}</div><p class="herb-dex-note">탄생 약초는 출생 월 콘텐츠이고, 도감에는 이 화면에서 직접 발견한 약초가 기록돼요.</p></div>
+        <div class="herb-dex" role="group" aria-labelledby="herb-dex-title"><div class="herb-dex-heading"><div><span class="eyebrow">MY HERB DEX</span><h3 id="herb-dex-title">나의 약초 도감</h3></div><span class="dex-count">${discoveredIds.length} / ${DATA.herbs.length}</span></div><div class="herb-dex-grid">${DATA.herbs.map((herb) => { const found = discoveredIds.includes(herb.id); const birth = getBirthHerb() && getBirthHerb().id === herb.id; return `<button class="herb-dex-card ${found ? "is-found" : "is-locked"}" type="button" data-action="open-herb" data-herb-id="${escapeHtml(herb.id)}" aria-label="${escapeHtml(herb.name)} ${found ? "발견" : "미발견"} 약초 정보 보기"><span class="herb-dex-art ${found ? `tone-${escapeHtml(herb.color)}` : ""}">${found ? characterSvg(herb, "herb-dex-character") : `<span class="herb-dex-question">?</span>`}</span><span class="herb-dex-name">${escapeHtml(herb.name)}</span><span class="herb-dex-status">${birth ? "탄생 약초" : found ? "발견 완료" : "미발견"}</span></button>`; }).join("")}</div><p class="herb-dex-note">탄생 약초는 출생 월 콘텐츠이고, 도감에는 이 화면에서 직접 발견한 약초가 기록돼요.</p></div>
       </section>`;
   }
 
@@ -1317,7 +1316,7 @@
       <article class="seller-campaign-card">
         <div class="campaign-card-head"><div><span class="eyebrow">TEST CAMPAIGN · ${escapeHtml(campaign.id)}</span><h4>${escapeHtml(campaign.name)}</h4><p>${escapeHtml(product?.name || "등록 상품 없음")} · ${escapeHtml(campaign.description || "목표: 소비자 맛·향·구매 반응 확인")}</p></div><span class="campaign-status ${decision ? "is-complete" : "is-open"}">${statusText}</span></div>
         <div class="campaign-metrics"><div><span>공급 수량</span><strong>${Number(campaign.sampleSupply) || 0}개</strong></div><div><span>체험 주문</span><strong>${supplied}개</strong></div><div><span>평가 응답</span><strong>${responseCount}건 / 목표 ${target}건</strong></div><div><span>참여율</span><strong>${completion}%</strong></div><div><span>정식 구매 의향</span><strong>${formatAverage(average(campaignReviews,"purchaseIntent"))} / 5</strong></div><div><span>희망 가격 중앙값</span><strong>${medianPrice ? money(medianPrice) : "—"}</strong></div></div>
-        <div class="campaign-progress" aria-label="테스트 응답률"><span style="width:${completion}%"></span></div>
+        <div class="campaign-progress" role="progressbar" aria-label="테스트 응답률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${completion}"><span style="width:${completion}%"></span></div>
         ${campaignReviews.length ? `<div class="campaign-review-summary"><span>맛 ${formatAverage(average(campaignReviews,"taste"))}</span><span>향 ${formatAverage(average(campaignReviews,"aroma"))}</span><span>패키지 ${formatAverage(average(campaignReviews,"packageRating"))}</span><span>만족도 ${formatAverage(average(campaignReviews,"satisfaction"))}</span></div>` : `<p class="campaign-no-responses">실제 평가가 등록되면 응답 통계가 표시됩니다.</p>`}
          ${campaign.outcome ? `<div class="campaign-outcome"><strong>사업주 결정 · ${statusText}</strong><p>${escapeHtml(campaign.outcome.improvementText || campaign.outcome.note || "추가 개선 내용 미등록")}</p><small>공개 상태: ${campaign.outcome.published ? "소비자에게 공개" : "내부 기록"}</small></div>` : campaignReviews.length ? `<form class="campaign-outcome-form" data-outcome-form data-campaign-id="${escapeHtml(campaign.id)}"><fieldset class="campaign-decision-field"><legend>테스트 결과 결정</legend><div class="campaign-decision-options"><label><input type="radio" name="decision" value="launch" required /><span>개선 후 정식 출시</span></label><label><input type="radio" name="decision" value="retest" required /><span>추가 테스트</span></label><label><input type="radio" name="decision" value="hold" required /><span>출시 보류</span></label></div></fieldset><label>개선·결정 내용<textarea name="improvementText" rows="3" maxlength="1000" required placeholder="평가에서 확인한 내용을 어떻게 반영했는지, 또는 왜 추가 테스트/보류하는지 입력하세요."></textarea></label><label class="seller-check-label"><input type="checkbox" name="publish" value="yes" /><span>이 결정과 개선 내용을 소비자 테스트 결과에 공개</span></label><button class="button button-dark" type="submit">사업주 결과 등록 <span aria-hidden="true">→</span></button></form>` : `<p class="campaign-no-responses">소비자 반응이 들어온 뒤 출시·추가 테스트·보류 결정을 등록할 수 있습니다.</p>`}
       </article>`;
@@ -2139,13 +2138,20 @@
   ROOT.addEventListener("keydown", closeServiceMenu);
   ROOT.addEventListener("keydown", dismissServiceMenu);
   ROOT.addEventListener("focusout", dismissServiceMenu);
-  window.addEventListener("hashchange", () => {
-    const { view, boxType } = routeFromAddress();
-    if (state.view === view && boxType === (state.boxConfiguring ? state.boxType : null)) return;
+  function homeSectionFromAddress() {
     const target = window.location.hash.slice(1);
-    const isHomeSection = view === "discover" && PRIMARY_NAV.some((item) => item.target === target);
-    setView(view, { targetId: isHomeSection ? target : undefined, recordNavigation: false, boxType });
-  });
+    return PRIMARY_NAV.some((item) => item.target === target) ? target : undefined;
+  }
+
+  function restoreRoute() {
+    const { view, boxType } = routeFromAddress();
+    const targetId = view === "discover" ? homeSectionFromAddress() : undefined;
+    if (state.view === view && boxType === (state.boxConfiguring ? state.boxType : null)) return;
+    setView(view, { targetId, recordNavigation: false, boxType });
+  }
+
+  window.addEventListener("hashchange", restoreRoute);
+  window.addEventListener("popstate", restoreRoute);
   document.addEventListener("change", handleChange);
   document.addEventListener("submit", handleSubmit);
   window.addEventListener("storage", (event) => {
@@ -2163,4 +2169,8 @@
   });
 
   renderApp();
+  if (state.view === "discover") {
+    const target = document.getElementById(homeSectionFromAddress());
+    if (target) window.requestAnimationFrame(() => showServiceSection(target, false));
+  }
 })();
