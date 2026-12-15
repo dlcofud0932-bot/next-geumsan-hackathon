@@ -1,6 +1,4 @@
-/* 기능명세서 P0 · 취향 추천 / 약초GO / 신제품 테스트 / 사업주 워크플로 */
-.reference-nav-link[aria-current="page"] { color: var(--herb); }
-.reference-nav .explore-shortcut { display: none; }
+/* 취향 추천 / 약초GO / 신제품 테스트 / 사업주 워크플로 */
 
 .recommendation-prompt { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 19px; }
 .recommendation-prompt > span { color: var(--mute); font-size: 13px; }
@@ -8,7 +6,7 @@
 .recommend-empty h3 { margin: 3px 0; color: var(--ink); font: 400 22px/1.2 var(--font-display); }
 .recommend-empty p { margin: 0; color: var(--mute); font-size: 13px; }
 .recommended-product-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
-.recommended-product-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 14px 26px rgba(43,31,23,.08); }
+.recommended-product-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--hd-radius-recommendation); background: var(--card); box-shadow: var(--shadow-sm); }
 .recommended-rank { position: absolute; z-index: 2; top: 12px; left: 12px; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--card); font: 400 12px/1 var(--font-display); }
 .recommended-image { width: 100%; display: block; padding: 0; overflow: hidden; border: 0; background: var(--soft); }
 .recommended-image img { width: 100%; aspect-ratio: 1.5; display: block; object-fit: cover; transition: transform .25s ease; }
@@ -77,16 +75,16 @@
 .herbgo-first-mark { width: 72px; height: 72px; display: grid; place-items: center; margin-bottom: 11px; border: 1px solid var(--leaf); border-radius: 50%; color: var(--leaf); font: 400 17px/1 var(--font-display); }
 .herbgo-first-state h3 { margin: 0 0 4px; color: var(--ink); font: 400 22px/1.2 var(--font-display); }
 .herbgo-first-state p { margin: 0; color: var(--mute); font-size: 11px; }
-.herbgo-found-card { display: grid; grid-template-columns: minmax(120px,.7fr) minmax(0,1.3fr); align-items: center; gap: 15px; min-height: 265px; padding: 16px; border-radius: 15px; background: #e0e8d8; }
-.herbgo-found-card.tone-plum { background: #eee3eb; }
-.herbgo-found-card.tone-ochre { background: #f1e7d0; }
-.herbgo-found-card.tone-blue { background: #e0ebea; }
-.herbgo-character { width: 100%; max-width: 195px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.3); }
+.herbgo-found-card { display: grid; grid-template-columns: minmax(120px,.7fr) minmax(0,1.3fr); align-items: center; gap: 15px; min-height: 265px; padding: 16px; border-radius: 15px; background: var(--hd-herb-tone-sage); }
+.herbgo-found-card.tone-plum { background: var(--hd-herb-tone-plum); }
+.herbgo-found-card.tone-ochre { background: var(--hd-herb-tone-ochre); }
+.herbgo-found-card.tone-blue { background: var(--hd-herb-tone-blue); }
+.herbgo-character { width: 100%; max-width: 195px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--hd-glass-character); }
 .herbgo-character-svg { width: 100%; height: 100%; }
 .herbgo-found-copy h3 { margin: 5px 0 2px; color: var(--ink); font: 400 clamp(27px,4vw,41px)/1.1 var(--font-display); }
-.herbgo-found-copy > p { margin: 0 0 8px; color: #53604f; font-size: 11px; }
+.herbgo-found-copy > p { margin: 0 0 8px; color: var(--hd-herb-ink); font-size: 11px; }
 .herbgo-tastes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
-.herbgo-tastes span { padding: 4px 8px; border-radius: 99px; background: rgba(255,255,255,.52); color: #475642; font-size: 9px; }
+.herbgo-tastes span { padding: 4px 8px; border-radius: 99px; background: var(--hd-glass-chip); color: var(--hd-herb-deep); font-size: 9px; }
 .herbgo-found-copy .text-button { min-height: 36px; font-size: 10px; }
 .herbgo-found-copy .button { min-height: 39px; padding-inline: 9px; font-size: 10px; }
 .herbgo-no-product { margin: 4px 0; font-size: 10px; }
@@ -98,10 +96,10 @@
 .herb-dex-card { min-width: 0; display: grid; justify-items: center; gap: 4px; padding: 9px 5px; border: 1px solid var(--line); border-radius: 11px; background: color-mix(in srgb,var(--card) 72%,transparent); color: var(--ink); cursor: pointer; }
 .herb-dex-card.is-found { border-color: color-mix(in srgb,var(--leaf) 60%,var(--line)); }
 .herb-dex-art { width: 55px; height: 55px; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: color-mix(in srgb,var(--soft) 85%,white); }
-.herb-dex-art.tone-sage { background: #e0e8d8; }
-.herb-dex-art.tone-plum { background: #eee3eb; }
-.herb-dex-art.tone-ochre { background: #f1e7d0; }
-.herb-dex-art.tone-blue { background: #e0ebea; }
+.herb-dex-art.tone-sage { background: var(--hd-herb-tone-sage); }
+.herb-dex-art.tone-plum { background: var(--hd-herb-tone-plum); }
+.herb-dex-art.tone-ochre { background: var(--hd-herb-tone-ochre); }
+.herb-dex-art.tone-blue { background: var(--hd-herb-tone-blue); }
 .herb-dex-character { width: 100%; height: 100%; }
 .herb-dex-question { color: var(--mute); font: 400 28px/1 var(--font-display); }
 .herb-dex-name { max-width: 100%; overflow: hidden; color: var(--ink); font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -216,7 +214,7 @@
 .review-comment-field textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: 400 11px/1.5 var(--font-body); resize: vertical; }
 .review-comment-field textarea:focus { outline: 2px solid var(--leaf); outline-offset: 2px; }
 .single-order-image { width: 100%; height: 100%; display: block; object-fit: cover; }
-.box-choice-test .box-choice-art, .art-test { background: #e2e3d4; }
+.box-choice-test .box-choice-art, .art-test { background: var(--hd-test-art); }
 .test-campaign-preview { display: grid; gap: 3px; margin: -3px 0 13px !important; padding: 9px 10px; border-radius: 8px; background: color-mix(in srgb,var(--leaf) 12%,var(--card)); }
 .test-campaign-preview > span, .test-campaign-preview > small { color: var(--mute); font-size: 9px; }
 .test-campaign-preview > strong { color: var(--ink); font-size: 11px; }
@@ -226,7 +224,7 @@
 .bundle-saving-note { display: grid; gap: 4px; margin-top: 10px; padding: 10px; border-radius: 8px; background: color-mix(in srgb,var(--leaf) 12%,var(--card)); color: var(--mute); font-size: 10px; }
 .bundle-saving-note b { color: var(--green-deep); font-size: 13px; }
 .bundle-saving-note small { font-size: 8px; }
-.box-results-link { min-height: 42px; width: 100%; margin-top: 7px; border: 0; background: transparent; color: rgba(241,229,212,.82); font-size: 11px; font-weight: 700; }
+.box-results-link { min-height: 42px; width: 100%; margin-top: 7px; border: 0; background: transparent; color: var(--hd-box-results-text); font-size: 11px; font-weight: 700; }
 
 .metric-grid-p0 { grid-template-columns: repeat(5,minmax(0,1fr)); }
 .price-row { display: grid; grid-template-columns: 72px minmax(0,1fr) 32px; align-items: center; gap: 8px; margin-top: 11px; color: var(--ink); font-size: 9px; }
@@ -245,7 +243,6 @@
   .price-analytics { grid-column: 1/-1; }
 }
 @media (max-width: 760px) {
-  .reference-nav-actions .reference-nav-link[data-target="test-results"] { display: none; }
   .herbgo-panel { grid-template-columns: 1fr; }
   .herbgo-intro { display: grid; }
   .herbgo-found-card { grid-template-columns: minmax(105px,.65fr) minmax(0,1.35fr); }
@@ -254,7 +251,6 @@
   .price-analytics { grid-column: auto; }
 }
 @media (max-width: 560px) {
-  .reference-site-header .reference-nav-link[data-view="explore"] { display: none; }
   .explore-shell { padding-top: 27px; }
   .taste-test-section, .recommendations-section, .box-recommendations-section, .herbgo-panel { margin-top: 18px; padding: 15px; border-radius: 13px; }
   .box-recommendation-grid { grid-template-columns: 1fr; gap: 9px; }

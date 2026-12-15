@@ -19,7 +19,7 @@
 
 .birth-result-photo { position: relative; overflow: hidden; border-radius: 22px; background: var(--soft); }
 .birth-result-photo > img { width: 100%; aspect-ratio: 1; display: block; object-fit: cover; }
-.birth-photo-stamp { position: absolute; right: 12px; bottom: 12px; padding: 10px; border: 1px solid rgba(43,31,23,.4); border-radius: 50%; background: var(--card); color: var(--ink); font: 700 9px/1.15 var(--font-body); text-align: center; transform: rotate(-10deg); }
+.birth-photo-stamp { position: absolute; right: 12px; bottom: 12px; padding: 10px; border: 1px solid var(--hd-birth-stamp-border); border-radius: 50%; background: var(--card); color: var(--ink); font: 700 9px/1.15 var(--font-body); text-align: center; transform: rotate(-10deg); }
 .birth-result-copy > small { color: var(--mute); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
 .birth-result-copy h3 { margin: 4px 0 8px; color: var(--ink); font: 400 clamp(56px,12vw,110px)/.98 var(--font-display); }
 .birth-result-subtitle { margin: 0 0 10px; color: var(--mute); font-weight: 600; }

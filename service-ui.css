@@ -1,28 +1,5 @@
-/* 하위 화면 공통 테마. 메인 랜딩과 메인에서 여는 상세 팝업은 제외합니다. */
+/* 하위 화면 공용 색·타이포 테마. 레이아웃은 service-views.css와 p0-workflows.css가 담당합니다. */
 #app:not(.is-consumer-home) {
-  --bg: #2f1e16;
-  --soft: #36251b;
-  --card: #3a281e;
-  --ink: #f4ead9;
-  --mute: #c9b59c;
-  --muted: #c9b59c;
-  --leaf: #a7bf84;
-  --herb: #a7bf84;
-  --green: #829a70;
-  --green-deep: #a7bf84;
-  --green-light: #425b3d;
-  --green-wash: rgba(167, 191, 132, .12);
-  --paper: #2f1e16;
-  --paper-deep: #3a281e;
-  --white: #f4ead9;
-  --ink-soft: #e4d3bc;
-  --line: rgba(244, 234, 217, .17);
-  --font-body: "HD Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-display: "HD Display", "Apple SD Gothic Neo", "Malgun Gothic", serif;
-  --shadow-sm: 0 8px 24px rgba(0, 0, 0, .14);
-  --shadow-md: 0 18px 44px rgba(0, 0, 0, .22);
-  --shadow-lg: 0 28px 72px rgba(0, 0, 0, .3);
-  color-scheme: dark;
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
@@ -36,48 +13,13 @@
 #app:not(.is-consumer-home) :where(p) { color: var(--mute); }
 #app:not(.is-consumer-home) :where(img, svg) { max-width: 100%; }
 #app:not(.is-consumer-home) :where(:focus-visible) { outline: 3px solid var(--leaf); outline-offset: 3px; }
-#app:not(.is-consumer-home) :where(.section-block, .seller-ops-section, .published-tests-section, #planning, #taste-test, #recommendations-title, #herb-go, #seller-products, #seller-tests, #planner-result, #birth-result) { scroll-margin-top: 150px; }
-
-/* 고정된 위치 안내와 메뉴 */
-#app:not(.is-consumer-home) .site-header:not(.site-header-home) {
-  position: sticky;
-  z-index: 60;
-  top: 0;
-  min-height: 76px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(47, 30, 22, .94);
-  color: var(--ink);
-  backdrop-filter: blur(16px);
-}
-#app:not(.is-consumer-home) .header-inner { width: min(100% - 48px, 1320px); min-height: 76px; gap: 14px; }
-#app:not(.is-consumer-home) .brand {
-  min-height: 46px;
-  padding-right: 14px;
-  border-color: rgba(244, 234, 217, .23);
-  background: rgba(244, 234, 217, .06);
-  box-shadow: none;
-  color: var(--ink);
-}
-#app:not(.is-consumer-home) .brand:hover { border-color: rgba(167, 191, 132, .55); background: rgba(167, 191, 132, .1); box-shadow: none; }
-#app:not(.is-consumer-home) .brand-mark { border-color: rgba(167, 191, 132, .42); background: rgba(167, 191, 132, .13); color: var(--leaf); }
-#app:not(.is-consumer-home) .main-nav {
-  min-width: 0;
-  gap: 3px;
-  padding: 4px;
-  border-color: rgba(244, 234, 217, .15);
-  background: rgba(244, 234, 217, .045);
-  box-shadow: none;
-}
-#app:not(.is-consumer-home) .nav-item { min-height: 44px; padding: 0 12px; color: var(--mute); font-size: 12px; }
-#app:not(.is-consumer-home) .nav-item:hover { background: rgba(167, 191, 132, .13); color: var(--ink); }
-#app:not(.is-consumer-home) .nav-item.is-active,
-#app:not(.is-consumer-home) .nav-item[aria-current="page"] { background: var(--ink-soft); color: #2b1f17; }
+#app:not(.is-consumer-home) :where(.section-block, .seller-ops-section, .published-tests-section, #planning, #taste-test, #recommendations-title, #herb-go, #seller-products, #seller-tests, #planner-result, #birth-result) { scroll-margin-top: var(--hd-scroll-offset-desktop); }
 
 /* 공통 제목, 카드, 버튼 */
 #app:not(.is-consumer-home) .page-shell,
-#app:not(.is-consumer-home) .page-shell-narrow { width: min(100% - 56px, 1220px); margin: 0 auto; padding: 42px 0 84px; }
-#app:not(.is-consumer-home) .page-shell-narrow { width: min(100% - 56px, 1160px); }
-#app:not(.is-consumer-home) .seller-shell { width: min(100% - 56px, 1220px); margin: 0 auto; padding: 42px 0 76px; }
+#app:not(.is-consumer-home) .page-shell-narrow { width: min(100% - var(--hd-page-gutter-desktop), var(--hd-content-width)); margin: 0 auto; padding: var(--hd-page-top-desktop) 0 var(--hd-page-bottom-desktop); }
+#app:not(.is-consumer-home) .page-shell-narrow { width: min(100% - var(--hd-page-gutter-desktop), var(--hd-content-width-narrow)); }
+#app:not(.is-consumer-home) .seller-shell { width: min(100% - var(--hd-page-gutter-desktop), var(--hd-content-width)); margin: 0 auto; padding: var(--hd-page-top-desktop) 0 76px; }
 #app:not(.is-consumer-home) .page-intro { max-width: 900px; margin: 0 0 36px; padding: 18px 0 10px; text-align: left; }
 #app:not(.is-consumer-home) .page-intro h1 { margin: 12px 0 14px; font-size: clamp(42px, 6vw, 72px); font-weight: 400; line-height: 1.04; }
 #app:not(.is-consumer-home) .page-intro h1 em,
@@ -88,7 +30,7 @@
 #app:not(.is-consumer-home) .section-heading { align-items: flex-end; margin-bottom: 22px; }
 #app:not(.is-consumer-home) .section-heading h2 { margin: 6px 0; font-size: clamp(28px, 3.8vw, 42px); line-height: 1.1; }
 #app:not(.is-consumer-home) .section-heading p { max-width: 58ch; margin: 0; color: var(--mute); font-size: 13px; line-height: 1.6; }
-#app:not(.is-consumer-home) .section-index { color: #b09a7f; }
+#app:not(.is-consumer-home) .section-index { color: var(--hd-muted-dim); }
 #app:not(.is-consumer-home) .button {
   min-height: 48px;
   border-radius: 999px;
@@ -96,11 +38,11 @@
   line-height: 1.35;
   transition: transform .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease;
 }
-#app:not(.is-consumer-home) .button-dark { background: var(--ink-soft); color: #2b1f17; box-shadow: 0 8px 20px rgba(0, 0, 0, .16); }
-#app:not(.is-consumer-home) .button-dark:hover:not(:disabled) { background: #f3e6d3; box-shadow: 0 12px 24px rgba(0, 0, 0, .2); }
-#app:not(.is-consumer-home) .button-outline { border-color: rgba(244, 234, 217, .48); background: transparent; color: var(--ink); }
-#app:not(.is-consumer-home) .button-outline:hover:not(:disabled) { border-color: var(--leaf); background: rgba(167, 191, 132, .1); color: var(--ink); }
-#app:not(.is-consumer-home) .button-light { background: var(--ink); color: #2b1f17; }
+#app:not(.is-consumer-home) .button-dark { background: var(--ink-soft); color: var(--hd-ink); box-shadow: var(--hd-shadow-button); }
+#app:not(.is-consumer-home) .button-dark:hover:not(:disabled) { background: var(--hd-paper-light); box-shadow: var(--hd-shadow-button-hover); }
+#app:not(.is-consumer-home) .button-outline { border-color: var(--hd-line-strong); background: transparent; color: var(--ink); }
+#app:not(.is-consumer-home) .button-outline:hover:not(:disabled) { border-color: var(--leaf); background: var(--hd-leaf-surface); color: var(--ink); }
+#app:not(.is-consumer-home) .button-light { background: var(--ink); color: var(--hd-ink); }
 #app:not(.is-consumer-home) .text-button { min-height: 44px; color: var(--ink); }
 #app:not(.is-consumer-home) .text-button span { color: var(--leaf); }
 #app:not(.is-consumer-home) .demo-badge,
@@ -108,30 +50,30 @@
 #app:not(.is-consumer-home) .target-kind,
 #app:not(.is-consumer-home) .source-lock,
 #app:not(.is-consumer-home) .plan-status-tag {
-  border-color: rgba(167, 191, 132, .3);
-  background: rgba(167, 191, 132, .12);
-  color: #d6e4c4;
+  border-color: var(--hd-leaf-surface-raised);
+  background: var(--hd-leaf-surface-raised);
+  color: var(--hd-text-soft-positive);
 }
-#app:not(.is-consumer-home) .data-notice { border-color: var(--line); background: rgba(244, 234, 217, .045); }
+#app:not(.is-consumer-home) .data-notice { border-color: var(--line); background: var(--hd-cream-surface); }
 #app:not(.is-consumer-home) .data-notice p { color: var(--mute); font-size: 12px; }
-#app:not(.is-consumer-home) .notice-mark { border-color: rgba(167, 191, 132, .55); color: var(--leaf); }
+#app:not(.is-consumer-home) .notice-mark { border-color: var(--hd-leaf-border-strong); color: var(--leaf); }
 #app:not(.is-consumer-home) .empty-inline { border-color: var(--line); color: var(--mute); }
-#app:not(.is-consumer-home) .quiet-info-panel { border: 1px solid var(--line); background: rgba(244, 234, 217, .05); }
+#app:not(.is-consumer-home) .quiet-info-panel { border: 1px solid var(--line); background: var(--hd-cream-surface); }
 #app:not(.is-consumer-home) .quiet-info-panel p { color: var(--mute); }
-#app:not(.is-consumer-home) .site-footer { border-color: var(--line); background: #241710; }
+#app:not(.is-consumer-home) .site-footer { border-color: var(--line); background: var(--hd-espresso-deep); }
 #app:not(.is-consumer-home) .footer-brand { color: var(--ink); }
-#app:not(.is-consumer-home) .footer-mark { border-color: rgba(167, 191, 132, .48); color: var(--leaf); }
+#app:not(.is-consumer-home) .footer-mark { border-color: var(--hd-leaf-border); color: var(--leaf); }
 #app:not(.is-consumer-home) .site-footer > p,
 #app:not(.is-consumer-home) .footer-demo { color: var(--mute); }
-#app:not(.is-consumer-home) .toast-message { border-color: rgba(228, 211, 188, .6); background: #e4d3bc; color: #382519; }
+#app:not(.is-consumer-home) .toast-message { border-color: var(--hd-toast-border); background: var(--hd-paper); color: var(--hd-ink-toast); }
 
 /* 상품 둘러보기 */
 #app:not(.is-consumer-home) .product-grid:not(.product-grid-compact) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 #app:not(.is-consumer-home) .product-card { border-color: var(--line); background: var(--card); }
-#app:not(.is-consumer-home) .product-card:hover { border-color: rgba(167, 191, 132, .42); }
+#app:not(.is-consumer-home) .product-card:hover { border-color: var(--hd-leaf-border); }
 #app:not(.is-consumer-home) .product-image-button { background: var(--soft); }
-#app:not(.is-consumer-home) .product-art { background: #e8d7c0; }
-#app:not(.is-consumer-home) .product-art-label { background: rgba(246, 238, 226, .94); color: #584638; }
+#app:not(.is-consumer-home) .product-art { background: var(--hd-paper-image); }
+#app:not(.is-consumer-home) .product-art-label { background: var(--hd-image-label-bg); color: var(--hd-image-label-ink); }
 #app:not(.is-consumer-home) .product-card-meta { color: var(--mute); }
 #app:not(.is-consumer-home) .product-card-meta span:last-child,
 #app:not(.is-consumer-home) .product-price { color: var(--leaf); }
@@ -139,7 +81,7 @@
 #app:not(.is-consumer-home) .product-note { color: var(--mute); }
 #app:not(.is-consumer-home) .small-arrow { border-color: var(--line); color: var(--leaf); }
 #app:not(.is-consumer-home) .small-arrow { width: 44px; height: 44px; }
-#app:not(.is-consumer-home) .small-arrow:hover { border-color: var(--leaf); background: var(--leaf); color: #26351f; }
+#app:not(.is-consumer-home) .small-arrow:hover { border-color: var(--leaf); background: var(--leaf); color: var(--hd-ink-leaf); }
 #app:not(.is-consumer-home) .product-grid-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* 취향 입력 → 추천 → 도감 순서 */
@@ -154,22 +96,22 @@
   padding: 7px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(244, 234, 217, .035);
+  background: var(--hd-cream-surface-soft);
   color: var(--mute);
   text-align: left;
   font-size: 12px;
   font-weight: 700;
 }
-#app:not(.is-consumer-home) .explore-flow button:hover { border-color: rgba(167, 191, 132, .55); color: var(--ink); }
-#app:not(.is-consumer-home) .explore-flow button[aria-current="step"] { border-color: rgba(167, 191, 132, .55); background: rgba(167, 191, 132, .1); color: var(--ink); }
+#app:not(.is-consumer-home) .explore-flow button:hover { border-color: var(--hd-leaf-border-strong); color: var(--ink); }
+#app:not(.is-consumer-home) .explore-flow button[aria-current="step"] { border-color: var(--hd-leaf-border-strong); background: var(--hd-leaf-surface); color: var(--ink); }
 #app:not(.is-consumer-home) .explore-flow b { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--leaf); font: 700 10px/1 var(--font-body); }
 #app:not(.is-consumer-home) .taste-test-section,
 #app:not(.is-consumer-home) .recommendations-section,
 #app:not(.is-consumer-home) .box-recommendations-section,
 #app:not(.is-consumer-home) .herbgo-panel,
 #app:not(.is-consumer-home) .seller-ops-section { border-color: var(--line); background: var(--card); }
-#app:not(.is-consumer-home) .taste-choice span { min-height: 44px; border-color: rgba(244, 234, 217, .36); color: var(--ink); }
-#app:not(.is-consumer-home) .taste-choice input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: #2b1f17; }
+#app:not(.is-consumer-home) .taste-choice span { min-height: 44px; border-color: var(--hd-line-medium); color: var(--ink); }
+#app:not(.is-consumer-home) .taste-choice input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--hd-ink); }
 #app:not(.is-consumer-home) .taste-choice input:focus-visible + span,
 #app:not(.is-consumer-home) .seller-stage-choice input:focus-visible + span { outline-color: var(--leaf); }
 #app:not(.is-consumer-home) .taste-choice-group legend,
@@ -193,8 +135,8 @@
 #app:not(.is-consumer-home) .box-order-panel select,
 #app:not(.is-consumer-home) .seller-toolbar select {
   min-height: 46px;
-  border-color: rgba(244, 234, 217, .25);
-  background: #2b1c14;
+  border-color: var(--hd-line-quiet);
+  background: var(--hd-espresso-deep);
   color: var(--ink);
 }
 #app:not(.is-consumer-home) .profile-form-row select:focus,
@@ -204,73 +146,73 @@
 #app:not(.is-consumer-home) .seller-form textarea:focus,
 #app:not(.is-consumer-home) .campaign-outcome-form textarea:focus,
 #app:not(.is-consumer-home) .review-comment-field textarea:focus { outline: 2px solid var(--leaf); outline-offset: 2px; }
-#app:not(.is-consumer-home) .exclude-product-grid label { border-color: var(--line); background: rgba(244, 234, 217, .045); color: var(--ink); }
+#app:not(.is-consumer-home) .exclude-product-grid label { border-color: var(--line); background: var(--hd-cream-surface); color: var(--ink); }
 #app:not(.is-consumer-home) .exclude-product-grid label { min-height: 44px; }
 #app:not(.is-consumer-home) .profile-safety-note,
 #app:not(.is-consumer-home) .herbgo-note,
 #app:not(.is-consumer-home) .herb-dex-note { color: var(--mute); }
 #app:not(.is-consumer-home) .recommend-empty,
-#app:not(.is-consumer-home) .herbgo-first-state { border-color: var(--line); background: rgba(244, 234, 217, .035); }
+#app:not(.is-consumer-home) .herbgo-first-state { border-color: var(--line); background: var(--hd-cream-surface-soft); }
 #app:not(.is-consumer-home) .recommended-product-card,
-#app:not(.is-consumer-home) .box-recommend-card { border-color: var(--line); background: #342319; }
+#app:not(.is-consumer-home) .box-recommend-card { border-color: var(--line); background: var(--hd-espresso-raised); }
 #app:not(.is-consumer-home) .recommended-product-card { box-shadow: var(--shadow-sm); }
 #app:not(.is-consumer-home) .recommended-copy h3,
 #app:not(.is-consumer-home) .box-recommend-card h3 { color: var(--ink); }
 #app:not(.is-consumer-home) .recommended-copy p,
 #app:not(.is-consumer-home) .box-recommend-card p { color: var(--mute); }
-#app:not(.is-consumer-home) .recommend-score { background: rgba(167, 191, 132, .16); color: #d6e4c4; }
-#app:not(.is-consumer-home) .box-recommend-test { border-color: rgba(167, 191, 132, .42); background: rgba(167, 191, 132, .07); }
-#app:not(.is-consumer-home) .herbgo-found-card { color: #2b1f17; }
-#app:not(.is-consumer-home) .herbgo-found-copy h3 { color: #2b1f17; }
-#app:not(.is-consumer-home) .herbgo-found-copy > p { color: #53604f; }
-#app:not(.is-consumer-home) .herbgo-found-copy .eyebrow { color: #536b45; }
-#app:not(.is-consumer-home) .herbgo-tastes span { background: rgba(255, 255, 255, .64); color: #384b34; }
-#app:not(.is-consumer-home) .herbgo-found-copy .text-button { color: #3e5238; }
-#app:not(.is-consumer-home) .herbgo-found-copy .button-outline { border-color: rgba(48, 70, 56, .4); color: #304638; }
+#app:not(.is-consumer-home) .recommend-score { background: var(--hd-leaf-surface-highlight); color: var(--hd-text-soft-positive); }
+#app:not(.is-consumer-home) .box-recommend-test { border-color: var(--hd-leaf-border); background: var(--hd-leaf-surface-soft); }
+#app:not(.is-consumer-home) .herbgo-found-card { color: var(--hd-ink); }
+#app:not(.is-consumer-home) .herbgo-found-copy h3 { color: var(--hd-ink); }
+#app:not(.is-consumer-home) .herbgo-found-copy > p { color: var(--hd-herb-ink); }
+#app:not(.is-consumer-home) .herbgo-found-copy .eyebrow { color: var(--hd-leaf-deep); }
+#app:not(.is-consumer-home) .herbgo-tastes span { background: var(--hd-glass-white); color: var(--hd-herb-deep); }
+#app:not(.is-consumer-home) .herbgo-found-copy .text-button { color: var(--hd-ink-sage); }
+#app:not(.is-consumer-home) .herbgo-found-copy .button-outline { border-color: var(--hd-art-border); color: var(--hd-forest-ink); }
 #app:not(.is-consumer-home) .herbgo-first-state h3,
 #app:not(.is-consumer-home) .herb-dex-heading h3 { color: var(--ink); }
 #app:not(.is-consumer-home) .herb-dex { border-color: var(--line); }
-#app:not(.is-consumer-home) .herb-dex-card { border-color: var(--line); background: rgba(244, 234, 217, .035); color: var(--ink); }
-#app:not(.is-consumer-home) .herb-dex-card.is-found { border-color: rgba(167, 191, 132, .5); background: rgba(167, 191, 132, .08); }
+#app:not(.is-consumer-home) .herb-dex-card { border-color: var(--line); background: var(--hd-cream-surface-soft); color: var(--ink); }
+#app:not(.is-consumer-home) .herb-dex-card.is-found { border-color: var(--hd-leaf-border); background: var(--hd-cream-surface-raised); }
 #app:not(.is-consumer-home) .herb-dex-name { color: var(--ink); }
 #app:not(.is-consumer-home) .herb-dex-status { color: var(--mute); }
 
 /* 발견 박스 선택·주문·개봉·평가 진행 표시 */
 #app:not(.is-consumer-home) .box-flow-steps { width: min(100%, 800px); display: block; margin: 26px 0 0; }
 #app:not(.is-consumer-home) .box-flow-steps ol { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-#app:not(.is-consumer-home) .box-flow-steps li { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: rgba(244, 234, 217, .025); color: #b09a7f; font-size: 11px; font-weight: 700; }
+#app:not(.is-consumer-home) .box-flow-steps li { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--hd-cream-surface-soft); color: var(--hd-muted-dim); font-size: 11px; font-weight: 700; }
 #app:not(.is-consumer-home) .box-flow-number { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--mute); font: 700 9px/1 var(--font-body); }
-#app:not(.is-consumer-home) .box-flow-steps li.is-complete { border-color: rgba(167, 191, 132, .3); color: #d6e4c4; }
-#app:not(.is-consumer-home) .box-flow-steps li.is-complete .box-flow-number { border-color: rgba(167, 191, 132, .35); background: rgba(167, 191, 132, .12); color: var(--leaf); }
-#app:not(.is-consumer-home) .box-flow-steps li.is-current { border-color: rgba(167, 191, 132, .58); background: rgba(167, 191, 132, .09); color: var(--ink); }
-#app:not(.is-consumer-home) .box-flow-steps li.is-current .box-flow-number { border-color: var(--leaf); background: var(--leaf); color: #26351f; }
+#app:not(.is-consumer-home) .box-flow-steps li.is-complete { border-color: var(--hd-leaf-surface-raised); color: var(--hd-text-soft-positive); }
+#app:not(.is-consumer-home) .box-flow-steps li.is-complete .box-flow-number { border-color: var(--hd-leaf-border); background: var(--hd-leaf-surface-raised); color: var(--leaf); }
+#app:not(.is-consumer-home) .box-flow-steps li.is-current { border-color: var(--hd-leaf-border-strong); background: var(--hd-leaf-surface); color: var(--ink); }
+#app:not(.is-consumer-home) .box-flow-steps li.is-current .box-flow-number { border-color: var(--leaf); background: var(--leaf); color: var(--hd-ink-leaf); }
 #app:not(.is-consumer-home) .box-choice { border-color: var(--line); background: var(--card); }
-#app:not(.is-consumer-home) .box-choice.is-selected { border-color: var(--leaf); box-shadow: 0 0 0 3px rgba(167, 191, 132, .12), var(--shadow-sm); }
-#app:not(.is-consumer-home) .box-choice-art { background: #e6d7c1; }
-#app:not(.is-consumer-home) .box-choice-test .box-choice-art { background: #dce4d1; }
+#app:not(.is-consumer-home) .box-choice.is-selected { border-color: var(--leaf); box-shadow: 0 0 0 3px var(--hd-leaf-surface-raised), var(--shadow-sm); }
+#app:not(.is-consumer-home) .box-choice-art { background: var(--hd-paper-image); }
+#app:not(.is-consumer-home) .box-choice-test .box-choice-art { background: var(--hd-sage-mist); }
 #app:not(.is-consumer-home) .box-choice-art::before,
-#app:not(.is-consumer-home) .box-choice-art::after { border-color: rgba(68, 84, 55, .2); }
+#app:not(.is-consumer-home) .box-choice-art::after { border-color: var(--hd-art-line); }
 #app:not(.is-consumer-home) .box-choice-body h2 { color: var(--ink); }
 #app:not(.is-consumer-home) .box-choice-body > p { color: var(--mute); font-size: 12px; }
 #app:not(.is-consumer-home) .box-choice-top .demo-badge { flex: 0 0 auto; }
 #app:not(.is-consumer-home) .box-specs { border-color: var(--line); color: var(--mute); }
 #app:not(.is-consumer-home) .box-specs > span:last-child { color: var(--leaf); }
 #app:not(.is-consumer-home) .box-specs small { color: var(--mute); }
-#app:not(.is-consumer-home) .box-disabled-note { color: #e0bc91 !important; }
+#app:not(.is-consumer-home) .box-disabled-note { color: var(--hd-warning) !important; }
 #app:not(.is-consumer-home) .box-builder { border-color: var(--line); background: var(--card); }
-#app:not(.is-consumer-home) .box-builder-summary { background: rgba(244, 234, 217, .045); }
+#app:not(.is-consumer-home) .box-builder-summary { background: var(--hd-cream-surface); }
 #app:not(.is-consumer-home) .box-builder-summary h3,
 #app:not(.is-consumer-home) .box-builder-spec strong { color: var(--ink); }
 #app:not(.is-consumer-home) .box-builder-summary > p,
 #app:not(.is-consumer-home) .box-builder-spec { color: var(--mute); }
 #app:not(.is-consumer-home) .box-builder-spec { border-color: var(--line); }
-#app:not(.is-consumer-home) .allergen-warning { background: rgba(196, 155, 85, .13); color: #e4d3bc !important; }
+#app:not(.is-consumer-home) .allergen-warning { background: var(--hd-gold-surface-strong); color: var(--hd-paper) !important; }
 #app:not(.is-consumer-home) .box-order-panel > label { color: var(--ink); }
 #app:not(.is-consumer-home) .order-price-line { border-color: var(--line); color: var(--mute); }
 #app:not(.is-consumer-home) .order-price-line strong { color: var(--ink); }
 #app:not(.is-consumer-home) .order-price-line .total-price { color: var(--leaf); }
 #app:not(.is-consumer-home) .sealed-reminder,
-#app:not(.is-consumer-home) .bundle-saving-note { background: rgba(167, 191, 132, .09); color: var(--mute); }
+#app:not(.is-consumer-home) .bundle-saving-note { background: var(--hd-leaf-surface); color: var(--mute); }
 #app:not(.is-consumer-home) .sealed-reminder p { color: var(--mute); }
 #app:not(.is-consumer-home) .bundle-saving-note b { color: var(--leaf); }
 #app:not(.is-consumer-home) .demo-transaction-note { color: var(--mute); }
@@ -286,36 +228,36 @@
 #app:not(.is-consumer-home) .order-status-copy h2,
 #app:not(.is-consumer-home) .opened-product-copy h3,
 #app:not(.is-consumer-home) .review-product-head h3 { color: var(--ink); }
-#app:not(.is-consumer-home) .order-status-illustration { background: #e7d8c3; }
-#app:not(.is-consumer-home) .order-status-card.is-opened .order-status-illustration { background: #e4eadb; }
+#app:not(.is-consumer-home) .order-status-illustration { background: var(--hd-paper-image); }
+#app:not(.is-consumer-home) .order-status-card.is-opened .order-status-illustration { background: var(--hd-sage-light); }
 #app:not(.is-consumer-home) .order-status-copy > p,
 #app:not(.is-consumer-home) .order-page-heading p,
 #app:not(.is-consumer-home) .opened-product-copy > p,
 #app:not(.is-consumer-home) .review-product-head p { color: var(--mute); }
-#app:not(.is-consumer-home) .order-meta span { background: rgba(167, 191, 132, .1); color: #d6e4c4; }
+#app:not(.is-consumer-home) .order-meta span { background: var(--hd-leaf-surface); color: var(--hd-text-soft-positive); }
 #app:not(.is-consumer-home) .opened-box-heading { color: var(--mute); }
-#app:not(.is-consumer-home) .opened-product { border: 1px solid rgba(244, 234, 217, .08); background: rgba(244, 234, 217, .04); }
+#app:not(.is-consumer-home) .opened-product { border: 1px solid var(--hd-cream-surface-highlight); background: var(--hd-cream-surface-soft); }
 #app:not(.is-consumer-home) .review-section .section-heading h2 { color: var(--ink); }
 #app:not(.is-consumer-home) .rating-field { border-color: var(--line); }
 #app:not(.is-consumer-home) .rating-field legend { color: var(--ink); }
 #app:not(.is-consumer-home) .rating-field legend small { color: var(--mute); }
-#app:not(.is-consumer-home) .rating-option span { min-height: 44px; border-color: rgba(244, 234, 217, .22); background: rgba(244, 234, 217, .04); color: var(--mute); }
-#app:not(.is-consumer-home) .rating-option input:checked + span { border-color: var(--leaf); background: #4a6340; color: var(--ink); }
+#app:not(.is-consumer-home) .rating-option span { min-height: 44px; border-color: var(--hd-line-quiet); background: var(--hd-cream-surface-soft); color: var(--mute); }
+#app:not(.is-consumer-home) .rating-option input:checked + span { border-color: var(--leaf); background: var(--hd-leaf-selected); color: var(--ink); }
 #app:not(.is-consumer-home) .rating-option input:focus-visible + span { outline-color: var(--leaf); }
 #app:not(.is-consumer-home) .rating-scale-note { color: var(--mute); }
-#app:not(.is-consumer-home) .review-saved-card { background: #34432d; }
-#app:not(.is-consumer-home) .saved-rating-grid > div { background: rgba(244, 234, 217, .08); }
+#app:not(.is-consumer-home) .review-saved-card { background: var(--hd-forest-panel); }
+#app:not(.is-consumer-home) .saved-rating-grid > div { background: var(--hd-cream-surface-highlight); }
 #app:not(.is-consumer-home) .saved-rating-grid span,
 #app:not(.is-consumer-home) .saved-rating-grid small { color: var(--mute); }
 #app:not(.is-consumer-home) .saved-rating-grid strong { color: var(--ink); }
-#app:not(.is-consumer-home) .saved-note { color: #d6e4c4; }
-#app:not(.is-consumer-home) .review-complete-banner { border-color: rgba(167, 191, 132, .35); background: #34432d; }
+#app:not(.is-consumer-home) .saved-note { color: var(--hd-text-soft-positive); }
+#app:not(.is-consumer-home) .review-complete-banner { border-color: var(--hd-leaf-border); background: var(--hd-forest-panel); }
 #app:not(.is-consumer-home) .review-complete-banner h3,
 #app:not(.is-consumer-home) .review-complete-banner p { color: var(--ink); }
-#app:not(.is-consumer-home) .complete-mark { background: var(--leaf); color: #26351f; }
+#app:not(.is-consumer-home) .complete-mark { background: var(--leaf); color: var(--hd-ink-leaf); }
 
 /* 테스트 결과와 사업주 요약 */
-#app:not(.is-consumer-home) .published-tests-section { border-block: 1px solid var(--line); background: #332219; color: var(--ink); }
+#app:not(.is-consumer-home) .published-tests-section { border-block: 1px solid var(--line); background: var(--hd-espresso-results); color: var(--ink); }
 #app:not(.is-consumer-home) .published-tests-section .section-heading h2,
 #app:not(.is-consumer-home) .published-test-card h3,
 #app:not(.is-consumer-home) .public-test-empty h3 { color: var(--ink); }
@@ -324,17 +266,17 @@
 #app:not(.is-consumer-home) .published-test-count,
 #app:not(.is-consumer-home) .published-test-herb { color: var(--mute); }
 #app:not(.is-consumer-home) .published-test-card { border-color: var(--line); background: var(--card); }
-#app:not(.is-consumer-home) .published-test-stats { background: rgba(244, 234, 217, .06); color: var(--ink); }
+#app:not(.is-consumer-home) .published-test-stats { background: var(--hd-cream-surface-medium); color: var(--ink); }
 #app:not(.is-consumer-home) .published-improvement { border-color: var(--line); }
 #app:not(.is-consumer-home) .published-improvement p,
 #app:not(.is-consumer-home) .public-test-empty p { color: var(--mute); }
-#app:not(.is-consumer-home) .public-test-empty { border-color: var(--line); background: rgba(244, 234, 217, .035); }
+#app:not(.is-consumer-home) .public-test-empty { border-color: var(--line); background: var(--hd-cream-surface-soft); }
 #app:not(.is-consumer-home) .test-result-actions { gap: 10px; padding: 24px 0 12px; }
 #app:not(.is-consumer-home) .seller-intro { padding: 12px 0 28px; }
 #app:not(.is-consumer-home) .seller-intro h1 { margin: 10px 0 14px; font-size: clamp(42px, 6vw, 70px); font-weight: 400; line-height: 1.05; }
 #app:not(.is-consumer-home) .seller-intro > div:first-child > p { max-width: 62ch; color: var(--mute); font-size: 15px; line-height: 1.65; }
 #app:not(.is-consumer-home) .seller-mark { color: var(--leaf); }
-#app:not(.is-consumer-home) .seller-mark-circle { border-color: rgba(167, 191, 132, .5); background: rgba(167, 191, 132, .1); color: var(--leaf); }
+#app:not(.is-consumer-home) .seller-mark-circle { border-color: var(--hd-leaf-border-half); background: var(--hd-leaf-surface); color: var(--leaf); }
 #app:not(.is-consumer-home) .seller-mark-line { background: var(--leaf); }
 #app:not(.is-consumer-home) .seller-toolbar { border-color: var(--line); background: var(--card); }
 #app:not(.is-consumer-home) .seller-toolbar label { color: var(--ink); }
@@ -359,46 +301,46 @@
 #app:not(.is-consumer-home) .signal-card > strong { color: var(--ink); }
 #app:not(.is-consumer-home) .rating-bar-label small,
 #app:not(.is-consumer-home) .signal-card p { color: var(--mute); }
-#app:not(.is-consumer-home) .rating-track { background: rgba(244, 234, 217, .12); }
+#app:not(.is-consumer-home) .rating-track { background: var(--hd-leaf-surface-raised); }
 #app:not(.is-consumer-home) .rating-track span { background: var(--leaf); }
 #app:not(.is-consumer-home) .no-rating-data span { color: var(--leaf); }
-#app:not(.is-consumer-home) .source-card { background: rgba(244, 234, 217, .055); }
+#app:not(.is-consumer-home) .source-card { background: var(--hd-cream-surface-raised); }
 #app:not(.is-consumer-home) .source-card strong { color: var(--ink); }
 #app:not(.is-consumer-home) .source-card p,
 #app:not(.is-consumer-home) .source-card small,
 #app:not(.is-consumer-home) .request-step p,
 #app:not(.is-consumer-home) .api-status-note { color: var(--mute); }
-#app:not(.is-consumer-home) .signal-card.signal-positive { background: rgba(167, 191, 132, .1); }
-#app:not(.is-consumer-home) .signal-card.signal-watch { background: rgba(196, 155, 85, .1); }
-#app:not(.is-consumer-home) .signal-card.signal-quote { background: rgba(244, 234, 217, .055); }
-#app:not(.is-consumer-home) .signal-empty { border-color: var(--line); background: rgba(244, 234, 217, .035); }
+#app:not(.is-consumer-home) .signal-card.signal-positive { background: var(--hd-leaf-surface); }
+#app:not(.is-consumer-home) .signal-card.signal-watch { background: var(--hd-gold-surface); }
+#app:not(.is-consumer-home) .signal-card.signal-quote { background: var(--hd-cream-surface-raised); }
+#app:not(.is-consumer-home) .signal-empty { border-color: var(--line); background: var(--hd-cream-surface-soft); }
 #app:not(.is-consumer-home) .signal-empty h3 { color: var(--ink); }
 #app:not(.is-consumer-home) .signal-empty p { color: var(--mute); }
 #app:not(.is-consumer-home) .planning-section { border-color: var(--line); }
 #app:not(.is-consumer-home) .planning-intro h2 { color: var(--ink); }
 #app:not(.is-consumer-home) .planning-intro > p { color: var(--mute); }
 #app:not(.is-consumer-home) .request-step { border-color: var(--line); }
-#app:not(.is-consumer-home) .request-step > span { background: rgba(167, 191, 132, .14); color: var(--leaf); }
+#app:not(.is-consumer-home) .request-step > span { background: var(--hd-leaf-surface-strong); color: var(--leaf); }
 #app:not(.is-consumer-home) .plan-result-header h3,
 #app:not(.is-consumer-home) .plan-result-card h4 { color: var(--ink); }
-#app:not(.is-consumer-home) .plan-insight-feature { background: rgba(167, 191, 132, .1); }
+#app:not(.is-consumer-home) .plan-insight-feature { background: var(--hd-leaf-surface); }
 #app:not(.is-consumer-home) .plan-insight-feature p { color: var(--ink); }
 #app:not(.is-consumer-home) .plan-insight-feature small,
 #app:not(.is-consumer-home) .plan-result-card p,
 #app:not(.is-consumer-home) .plan-result-card .plan-muted,
 #app:not(.is-consumer-home) .plan-disclaimer { color: var(--mute); }
-#app:not(.is-consumer-home) .plan-result-card { border-color: var(--line); background: rgba(244, 234, 217, .035); }
-#app:not(.is-consumer-home) .plan-brand-card { background: rgba(167, 191, 132, .06); }
+#app:not(.is-consumer-home) .plan-result-card { border-color: var(--line); background: var(--hd-cream-surface-soft); }
+#app:not(.is-consumer-home) .plan-brand-card { background: var(--hd-leaf-surface-very-soft); }
 #app:not(.is-consumer-home) .plan-card-label { color: var(--leaf); }
-#app:not(.is-consumer-home) .name-candidates span { background: rgba(167, 191, 132, .14); color: #d6e4c4; }
-#app:not(.is-consumer-home) .copy-draft { border-color: var(--leaf); background: rgba(244, 234, 217, .045); }
+#app:not(.is-consumer-home) .name-candidates span { background: var(--hd-leaf-surface-strong); color: var(--hd-text-soft-positive); }
+#app:not(.is-consumer-home) .copy-draft { border-color: var(--leaf); background: var(--hd-cream-surface); }
 #app:not(.is-consumer-home) .copy-draft > span { color: var(--leaf); }
 #app:not(.is-consumer-home) .copy-draft p { color: var(--ink); }
 #app:not(.is-consumer-home) .schema-details { border-color: var(--line); }
 #app:not(.is-consumer-home) .schema-details summary,
 #app:not(.is-consumer-home) .schema-columns h4 { color: var(--ink); }
-#app:not(.is-consumer-home) .schema-columns pre { background: #241710; color: #e5dccb; }
-#app:not(.is-consumer-home) .seller-footer-note { border: 1px solid var(--line); background: rgba(244, 234, 217, .045); }
+#app:not(.is-consumer-home) .schema-columns pre { background: var(--hd-espresso-deep); color: var(--hd-schema-ink); }
+#app:not(.is-consumer-home) .seller-footer-note { border: 1px solid var(--line); background: var(--hd-cream-surface); }
 #app:not(.is-consumer-home) .seller-footer-note p { color: var(--mute); }
 #app:not(.is-consumer-home) .seller-product-record,
 #app:not(.is-consumer-home) .seller-campaign-card { border-color: var(--line); background: var(--card); }
@@ -410,7 +352,7 @@
 #app:not(.is-consumer-home) .campaign-card-head p,
 #app:not(.is-consumer-home) .seller-local-note { color: var(--mute); }
 #app:not(.is-consumer-home) .seller-empty-inline { border-color: var(--line); color: var(--mute); }
-#app:not(.is-consumer-home) .seller-form { border-color: var(--line); background: rgba(244, 234, 217, .035); }
+#app:not(.is-consumer-home) .seller-form { border-color: var(--line); background: var(--hd-cream-surface-soft); }
 #app:not(.is-consumer-home) .seller-form-grid > label,
 #app:not(.is-consumer-home) .campaign-outcome-form > label,
 #app:not(.is-consumer-home) .seller-product-stage legend,
@@ -418,70 +360,41 @@
 #app:not(.is-consumer-home) .seller-form-grid > label small { color: var(--mute); }
 #app:not(.is-consumer-home) .seller-check-label { color: var(--ink); }
 #app:not(.is-consumer-home) .seller-test-criteria label,
-#app:not(.is-consumer-home) .seller-stage-choice span { border-color: var(--line); background: rgba(244, 234, 217, .035); color: var(--ink); }
+#app:not(.is-consumer-home) .seller-stage-choice span { border-color: var(--line); background: var(--hd-cream-surface-soft); color: var(--ink); }
 #app:not(.is-consumer-home) .seller-test-criteria label { min-height: 44px; }
 #app:not(.is-consumer-home) .seller-stage-choice strong { color: var(--ink); }
 #app:not(.is-consumer-home) .seller-stage-choice small { color: var(--mute); }
-#app:not(.is-consumer-home) .seller-stage-choice input:checked + span { border-color: var(--leaf); background: rgba(167, 191, 132, .1); }
-#app:not(.is-consumer-home) .campaign-status { border-color: rgba(167, 191, 132, .35); background: rgba(167, 191, 132, .12); color: #d6e4c4; }
-#app:not(.is-consumer-home) .campaign-status.is-complete { border-color: var(--line); background: rgba(244, 234, 217, .06); color: var(--mute); }
-#app:not(.is-consumer-home) .campaign-metrics > div { background: rgba(244, 234, 217, .055); }
+#app:not(.is-consumer-home) .seller-stage-choice input:checked + span { border-color: var(--leaf); background: var(--hd-leaf-surface); }
+#app:not(.is-consumer-home) .campaign-status { border-color: var(--hd-leaf-border-soft); background: var(--hd-leaf-surface-raised); color: var(--hd-text-soft-positive); }
+#app:not(.is-consumer-home) .campaign-status.is-complete { border-color: var(--line); background: var(--hd-cream-surface-medium); color: var(--mute); }
+#app:not(.is-consumer-home) .campaign-metrics > div { background: var(--hd-cream-surface-raised); }
 #app:not(.is-consumer-home) .campaign-metrics span { color: var(--mute); }
 #app:not(.is-consumer-home) .campaign-metrics strong { color: var(--ink); }
-#app:not(.is-consumer-home) .campaign-review-summary span { background: rgba(167, 191, 132, .12); color: var(--ink); }
-#app:not(.is-consumer-home) .campaign-outcome { background: rgba(167, 191, 132, .09); }
+#app:not(.is-consumer-home) .campaign-review-summary span { background: var(--hd-leaf-surface-raised); color: var(--ink); }
+#app:not(.is-consumer-home) .campaign-outcome { background: var(--hd-leaf-surface); }
 #app:not(.is-consumer-home) .campaign-outcome strong,
 #app:not(.is-consumer-home) .campaign-outcome p { color: var(--ink); }
 #app:not(.is-consumer-home) .campaign-outcome small,
 #app:not(.is-consumer-home) .campaign-no-responses { color: var(--mute); }
 #app:not(.is-consumer-home) .campaign-outcome-form { border-color: var(--line); }
-#app:not(.is-consumer-home) .campaign-decision-options span { border-color: var(--line); background: rgba(244, 234, 217, .04); color: var(--ink); }
+#app:not(.is-consumer-home) .campaign-decision-options span { border-color: var(--line); background: var(--hd-cream-surface-soft); color: var(--ink); }
 #app:not(.is-consumer-home) .campaign-decision-options span,
 #app:not(.is-consumer-home) .price-response-option span { min-height: 44px; }
-#app:not(.is-consumer-home) .campaign-decision-options input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: #2b1f17; }
+#app:not(.is-consumer-home) .campaign-decision-options input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--hd-ink); }
 #app:not(.is-consumer-home) .campaign-decision-options input:focus-visible + span,
 #app:not(.is-consumer-home) .price-response-option input:focus-visible + span { outline-color: var(--leaf); }
-#app:not(.is-consumer-home) .form-notice { color: #d6e4c4; }
+#app:not(.is-consumer-home) .form-notice { color: var(--hd-text-soft-positive); }
 #app:not(.is-consumer-home) .review-price-field { border-color: var(--line); }
 #app:not(.is-consumer-home) .review-price-field legend { color: var(--ink); }
 #app:not(.is-consumer-home) .review-price-field legend small { color: var(--mute); }
-#app:not(.is-consumer-home) .price-response-option span { border-color: var(--line); background: rgba(244, 234, 217, .035); color: var(--mute); }
-#app:not(.is-consumer-home) .price-response-option input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: #2b1f17; }
-#app:not(.is-consumer-home) .test-campaign-preview { background: rgba(167, 191, 132, .09); }
+#app:not(.is-consumer-home) .price-response-option span { border-color: var(--line); background: var(--hd-cream-surface-soft); color: var(--mute); }
+#app:not(.is-consumer-home) .price-response-option input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--hd-ink); }
+#app:not(.is-consumer-home) .test-campaign-preview { background: var(--hd-leaf-surface); }
 #app:not(.is-consumer-home) .test-campaign-preview > strong { color: var(--ink); }
 #app:not(.is-consumer-home) .box-results-link { color: var(--mute); }
 
-/* 하위 화면 상세 팝업만 메인 다크 톤에 맞춥니다. */
-#app:not(.is-consumer-home) .detail-dialog { border-color: rgba(244, 234, 217, .2); background: var(--card); color: var(--ink); box-shadow: 0 28px 90px rgba(0, 0, 0, .48); }
-#app:not(.is-consumer-home) .detail-dialog::backdrop { background: rgba(17, 11, 8, .78); backdrop-filter: blur(5px); }
-#app:not(.is-consumer-home) .dialog-close { width: 44px; height: 44px; border-color: rgba(43, 31, 23, .18); background: #f6eee2; color: #304638; }
-#app:not(.is-consumer-home) .dialog-product-grid { background: #342319; }
-#app:not(.is-consumer-home) .dialog-product-info h2,
-#app:not(.is-consumer-home) .dialog-herb-head h2 { color: var(--ink); font-family: var(--font-display); font-weight: 400; }
-#app:not(.is-consumer-home) .dialog-price { color: var(--leaf); }
-#app:not(.is-consumer-home) .dialog-price small { color: var(--mute); }
-#app:not(.is-consumer-home) .dialog-body { background: var(--card); }
-#app:not(.is-consumer-home) .product-detail-list { border-color: var(--line); }
-#app:not(.is-consumer-home) .product-detail-list > div { border-color: var(--line); }
-#app:not(.is-consumer-home) .product-detail-list dt,
-#app:not(.is-consumer-home) .dialog-source-note { color: var(--mute); }
-#app:not(.is-consumer-home) .product-detail-list dd { color: var(--ink); overflow-wrap: anywhere; }
-#app:not(.is-consumer-home) .dialog-related { border-color: var(--line); }
-#app:not(.is-consumer-home) .dialog-related h3 { color: var(--ink); }
-#app:not(.is-consumer-home) .dialog-herb-head { color: #2b1f17; }
-#app:not(.is-consumer-home) .dialog-herb-head h2 { color: #2b1f17; }
-#app:not(.is-consumer-home) .dialog-herb-head p { color: #53604f; }
-#app:not(.is-consumer-home) .dialog-herb-head .eyebrow { color: #536b45; }
-#app:not(.is-consumer-home) .dialog-info-grid > div { background: rgba(244, 234, 217, .055); }
-#app:not(.is-consumer-home) .dialog-info-grid span { color: var(--leaf); }
-#app:not(.is-consumer-home) .dialog-info-grid strong { color: var(--ink); }
-#app:not(.is-consumer-home) .dialog-order-actions { max-width: 390px; }
-
 /* 작은 화면: 메뉴를 두 줄로 접고, 폼·버튼을 화면 안에 배치합니다. */
 @media (max-width: 860px) and (min-width: 681px) {
-  #app:not(.is-consumer-home) .header-inner { width: calc(100% - 32px); gap: 8px; }
-  #app:not(.is-consumer-home) .main-nav { gap: 0; padding: 3px; }
-  #app:not(.is-consumer-home) .nav-item { min-height: 44px; padding-inline: 8px; font-size: 10px; }
   #app:not(.is-consumer-home) .product-grid:not(.product-grid-compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #app:not(.is-consumer-home) .metric-grid-p0 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #app:not(.is-consumer-home) .analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -489,17 +402,10 @@
 }
 
 @media (max-width: 680px) {
-  #app:not(.is-consumer-home) :where(.section-block, .seller-ops-section, .published-tests-section, #planning, #taste-test, #recommendations-title, #herb-go, #seller-products, #seller-tests, #planner-result, #birth-result) { scroll-margin-top: 154px; }
-  #app:not(.is-consumer-home) .site-header:not(.site-header-home) { min-height: 0; }
-  #app:not(.is-consumer-home) .header-inner { width: calc(100% - 28px); min-height: 0; display: grid; gap: 7px; padding: 8px 0; }
-  #app:not(.is-consumer-home) .brand { min-height: 44px; justify-self: start; padding: 4px 12px 4px 5px; }
-  #app:not(.is-consumer-home) .brand-mark { width: 31px; height: 31px; }
-  #app:not(.is-consumer-home) .brand-mark svg { width: 22px; height: 22px; }
-  #app:not(.is-consumer-home) .main-nav { width: 100%; max-width: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; overflow: visible; border-radius: 13px; }
-  #app:not(.is-consumer-home) .nav-item { width: 100%; min-height: 44px; padding: 4px 3px; font-size: 10px; line-height: 1.2; white-space: normal; }
+  #app:not(.is-consumer-home) :where(.section-block, .seller-ops-section, .published-tests-section, #planning, #taste-test, #recommendations-title, #herb-go, #seller-products, #seller-tests, #planner-result, #birth-result) { scroll-margin-top: var(--hd-scroll-offset-mobile); }
   #app:not(.is-consumer-home) .page-shell,
   #app:not(.is-consumer-home) .page-shell-narrow,
-  #app:not(.is-consumer-home) .seller-shell { width: calc(100% - 32px); padding: 28px 0 54px; }
+  #app:not(.is-consumer-home) .seller-shell { width: calc(100% - var(--hd-page-gutter-mobile)); padding: var(--hd-page-top-mobile) 0 var(--hd-page-bottom-mobile); }
   #app:not(.is-consumer-home) .page-intro { margin-bottom: 24px; padding: 8px 0 4px; }
   #app:not(.is-consumer-home) .page-intro h1,
   #app:not(.is-consumer-home) .seller-intro h1 { font-size: clamp(36px, 10vw, 50px); }
@@ -580,16 +486,6 @@
   #app:not(.is-consumer-home) .review-complete-banner { align-items: flex-start; flex-wrap: wrap; }
   #app:not(.is-consumer-home) .review-complete-banner > div { min-width: calc(100% - 55px); }
   #app:not(.is-consumer-home) .review-complete-banner .button { width: 100%; }
-  #app:not(.is-consumer-home) .detail-dialog { width: calc(100vw - 20px); max-height: 88svh; border-radius: 14px; }
-  #app:not(.is-consumer-home) .dialog-product-grid { grid-template-columns: minmax(95px, .72fr) minmax(0, 1.28fr); gap: 12px; padding: 20px 14px; }
-  #app:not(.is-consumer-home) .dialog-product-info h2 { font-size: 26px; }
-  #app:not(.is-consumer-home) .dialog-body { padding: 15px; }
-  #app:not(.is-consumer-home) .dialog-herb-head { min-height: 190px; grid-template-columns: minmax(100px, .85fr) minmax(0, 1.15fr); gap: 8px; padding: 18px 14px; }
-  #app:not(.is-consumer-home) .dialog-character { width: 138px; }
-  #app:not(.is-consumer-home) .dialog-herb-head h2 { font-size: 36px; }
-  #app:not(.is-consumer-home) .dialog-info-grid { grid-template-columns: 1fr; }
-  #app:not(.is-consumer-home) .product-detail-list > div { grid-template-columns: 78px minmax(0, 1fr); gap: 9px; font-size: 11px; }
-  #app:not(.is-consumer-home) .dialog-order-actions { gap: 7px; }
   #app:not(.is-consumer-home) .seller-intro { padding: 5px 0 19px; }
   #app:not(.is-consumer-home) .seller-intro > div:first-child > p { font-size: 14px; }
   #app:not(.is-consumer-home) .seller-mark { display: none; }
@@ -629,14 +525,10 @@
 @media (max-width: 390px) {
   #app:not(.is-consumer-home) .page-shell,
   #app:not(.is-consumer-home) .page-shell-narrow,
-  #app:not(.is-consumer-home) .seller-shell { width: calc(100% - 24px); }
-  #app:not(.is-consumer-home) .nav-item { font-size: 9px; }
+  #app:not(.is-consumer-home) .seller-shell { width: calc(100% - var(--hd-page-gutter-compact)); }
   #app:not(.is-consumer-home) .product-grid:not(.product-grid-compact) { gap: 7px; }
   #app:not(.is-consumer-home) .product-card-body { padding: 8px; }
   #app:not(.is-consumer-home) .product-card h3 { font-size: 14px; }
-  #app:not(.is-consumer-home) .dialog-product-grid { grid-template-columns: 1fr; }
-  #app:not(.is-consumer-home) .dialog-product-art { width: min(100%, 175px); margin: 0 auto; }
-  #app:not(.is-consumer-home) .dialog-product-info { padding-right: 28px; }
   #app:not(.is-consumer-home) .metric-grid-p0 .metric-card:last-child { grid-column: 1 / -1; }
 }
 
