@@ -10,7 +10,7 @@
   --hd-paper: #f6eee2;
   --hd-dark-ink: #2b1f17;
   --hd-line: rgba(244,234,217,.38);
-  /* 홈 섹션 바탕: 갈색(상자) 사이에 약초밭의 초록과 종이색을 한 번씩 둔다 */
+  /* 홈 섹션 바탕: 갈색(박스) 사이에 약초밭의 초록과 종이색을 한 번씩 둔다 */
   --hd-field: #2d3a29;
   --hd-field-line: rgba(233,238,218,.26);
   --hd-market: #f0e5d4;
@@ -313,7 +313,7 @@
   .inside-hero h1 { font-size: 43px; }
 }
 
-/* 높이가 낮은 PC 창: 마지막 장면의 글을 줄여 상자 자리를 남긴다 */
+/* 높이가 낮은 PC 창: 마지막 장면의 글을 줄여 박스 자리를 남긴다 */
 @media (min-width: 700px) and (max-height: 720px) {
   .inside-closing h2 { margin: 6px 0 8px; font-size: 38px; }
   .inside-closing > p { margin-bottom: 14px; font-size: 14px; }
@@ -410,6 +410,13 @@
 .inside-product-herb { color: var(--leaf); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
 .inside-product-copy h3 { margin: 0; color: var(--ink); font: 800 18px/1.25 var(--font-body); }
 .inside-product-copy > p { min-height: 38px; margin: 0; color: var(--sub); font-size: 12px; line-height: 1.5; }
+.inside-product-card { display: flex; flex-direction: column; }
+.inside-product-copy { flex: 1; grid-template-rows: auto auto 1fr auto; }
+/* 전용 사진은 위쪽에 포장 이름이 있어 표시를 왼쪽 아래에 둔다. */
+.inside-product-visual:not(:has(.inside-product-herb-photo)) .inside-product-tag { top: auto; bottom: 9px; }
+.inside-product-copy > .inside-product-health { min-height: 0; color: var(--sub); font-size: 13px; line-height: 1.5; }
+.inside-product-health b { display: block; margin-bottom: 2px; color: var(--leaf); font-size: 14px; font-weight: 800; line-height: 1.4; }
+.inside-health-note { margin: 0 0 14px; color: var(--sub); font-size: 13px; line-height: 1.6; }
 .inside-product-copy > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 5px; margin-top: 4px; }
 .inside-product-copy strong { color: var(--sand); font-size: 15px; }
 .inside-product-copy small { color: var(--dim); font-size: 11px; }
@@ -419,8 +426,7 @@
 .inside-empty-prompt { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 19px; border: 1px dashed var(--line); border-radius: 12px; color: var(--sub); font-size: 12px; }
 .inside-empty-prompt .inside-btn { flex: none; }
 .inside-product-herb-photo { position: absolute; bottom: 9px; left: 11px; width: 58px; height: 58px; border: 3px solid var(--hd-market-card); border-radius: 50%; object-fit: cover; pointer-events: none; }
-.recommended-image { position: relative; }
-.recommended-image .inside-product-herb-photo { width: 52px; height: 52px; aspect-ratio: 1; }
+
 .inside-market .inside-product-card { border-color: rgba(43,31,23,.12); background: var(--hd-market-card); }
 .inside-market .inside-product-tag { color: var(--hd-cream); }
 .inside-market .inside-product-format { color: var(--hd-cream); }

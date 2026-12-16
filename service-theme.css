@@ -145,9 +145,7 @@
 }
 
 .is-service-view :is(
-  .box-builder-summary h2, .product-card h3, .recommended-copy h3,
-  .published-test-card h3, .detail-dialog h2, .herbgo-found-copy h3,
-  .opened-product-copy h3, .review-product-head h3
+  .box-builder-summary h2, .product-card h3, .published-test-card h3, .detail-dialog h2, .herbgo-found-copy h3, .opened-product-copy h3, .review-product-head h3
 ) {
   font-family: var(--font-body);
   font-weight: 800;
@@ -206,8 +204,7 @@
 }
 
 .is-service-view :is(
-  .demo-badge, .step-chip, .target-kind, .source-lock, .plan-status-tag, .campaign-status,
-  .order-meta span, .recommend-score, .name-candidates span
+  .demo-badge, .step-chip, .target-kind, .source-lock, .plan-status-tag, .campaign-status, .order-meta span, .name-candidates span
 ) {
   border-color: var(--line);
   background: var(--soft);
@@ -248,11 +245,7 @@
 }
 
 .is-service-view :is(
-  .product-card, .recommended-product-card, .box-recommend-card, .order-status-card,
-  .order-empty, .opened-box-card, .review-card, .published-test-card, .seller-form,
-  .metric-grid, .analytics-card, .planning-request-card, .seller-campaign-card, .plan-result,
-  .plan-result-card, .signal-card, .signal-empty, .recent-order-strip, .seller-toolbar,
-  .public-test-empty, .box-builder-summary, .box-order-panel
+  .product-card, .box-recommend-card, .order-status-card, .order-empty, .opened-box-card, .review-card, .published-test-card, .seller-form, .metric-grid, .analytics-card, .planning-request-card, .seller-campaign-card, .plan-result, .plan-result-card, .signal-card, .signal-empty, .recent-order-strip, .seller-toolbar, .public-test-empty, .box-builder-summary, .box-order-panel
 ) {
   border: 1px solid var(--line);
   border-radius: var(--service-radius);
@@ -361,7 +354,7 @@
   accent-color: var(--sand);
 }
 
-.is-service-view :is(.taste-choice span, .rating-option span, .price-response-option span) {
+.is-service-view :is(.taste-choice span, .rating-option span) {
   min-height: var(--service-control);
   border-color: var(--line);
   background: var(--card);
@@ -369,18 +362,18 @@
   font-family: var(--font-body);
 }
 
-.service-shell :is(.rating-option, .price-response-option, .campaign-decision-options) input + span {
+.service-shell :is(.rating-option, .campaign-decision-options) input + span {
   min-height: var(--service-control);
   border-radius: var(--hd-button-radius);
   font: 700 var(--service-detail-size)/1.35 var(--font-body);
 }
 
-.service-shell :is(.rating-option, .price-response-option, .campaign-decision-options, .seller-stage-choice):hover input:not(:checked) + span {
+.service-shell :is(.rating-option, .campaign-decision-options, .seller-stage-choice):hover input:not(:checked) + span {
   border-color: var(--sand);
 }
 
 .is-service-view :is(
-  .taste-choice, .rating-option, .price-response-option, .seller-stage-choice, .campaign-decision-options
+  .taste-choice, .rating-option, .seller-stage-choice, .campaign-decision-options
 ) input:checked + span {
   border-color: var(--sand);
   background: var(--sand);
@@ -413,6 +406,10 @@
 .service-catalog :is(.inside-product-herb, .inside-product-copy p, .inside-product-copy small) {
   color: var(--sub);
   font-size: 11px;
+}
+
+.service-catalog .inside-product-copy > .inside-product-health {
+  font-size: 13px;
 }
 
 .service-catalog .inside-product-herb {
@@ -735,7 +732,7 @@
   width: 98.4%;
 }
 
-.is-service-view :is(.order-status-copy > p, .opened-product-copy > p, .rating-field legend small, .review-price-field legend small) {
+.is-service-view :is(.order-status-copy > p, .opened-product-copy > p, .rating-field legend small) {
   font-size: var(--service-detail-size);
 }
 
@@ -748,14 +745,9 @@
   padding: var(--service-inset);
 }
 
-.is-service-view :is(.rating-field, .review-price-field) {
+.is-service-view :is(.rating-field) {
   margin-bottom: 5px;
   border-color: var(--service-divider);
-}
-
-.is-service-view .review-price-field legend {
-  flex-wrap: wrap;
-  font-size: 14px;
 }
 
 .is-service-view .published-tests-section {
@@ -1062,4 +1054,17 @@
   .is-service-view .box-service-intro .inside-box-emblem {
     display: none;
   }
+}
+
+/* 발표 화면과 모바일에서도 읽히도록 평가·추천·사업주 화면의 작은 글씨를 12px 이상으로 둔다. */
+#app:not(.is-consumer-home) :is(
+  .step-chip, .eyebrow, .order-meta span, .opened-box-heading, .product-card-meta, .opened-product-copy > p, .opened-product-copy .text-button, .review-product-head p, .preference-reaction-copy span, .preference-reaction-state, .rating-field legend small, .rating-scale-note, .saved-rating-grid span, .saved-rating-grid small, .saved-note, .review-complete-banner p, .dashboard-period, .target-kind, .metric-card > strong small, .sample-count, .rating-bar-label strong, .rating-bar-label small, .rating-count, .price-row, .price-row small, .reaction-count-grid span, .reaction-analytics-note, .source-lock, .source-card strong, .signal-label, .request-step > span, .request-step strong, .request-step p, .api-status-note, .plan-card-label, .plan-insight-feature small, .plan-result-card p, .plan-result-card .plan-muted, .plan-status-tag, .name-candidates span, .copy-draft > span, .plan-disclaimer, .seller-form-grid > label small, .seller-local-note, .seller-product-record p, .seller-empty-inline p, .seller-stage-choice small, .campaign-card-head p, .campaign-metrics span, .campaign-review-summary span, .campaign-no-responses, .campaign-outcome small, .demo-badge
+) {
+  font-size: 12px;
+}
+
+/* 선호도 응답은 한 줄을 다 써서 옆 빈칸이 생기지 않게 한다. */
+#app:not(.is-consumer-home) .reaction-analytics { grid-column: 1 / -1; }
+@media (min-width: 761px) {
+  #app:not(.is-consumer-home) .reaction-count-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

@@ -130,7 +130,6 @@
 #app:not(.is-consumer-home) .seller-form textarea,
 #app:not(.is-consumer-home) .campaign-outcome-form select,
 #app:not(.is-consumer-home) .campaign-outcome-form textarea,
-#app:not(.is-consumer-home) .review-price-field select,
 #app:not(.is-consumer-home) .review-comment-field textarea,
 #app:not(.is-consumer-home) .box-order-panel select,
 #app:not(.is-consumer-home) .seller-toolbar select {
@@ -153,14 +152,11 @@
 #app:not(.is-consumer-home) .herb-dex-note { color: var(--mute); }
 #app:not(.is-consumer-home) .recommend-empty,
 #app:not(.is-consumer-home) .herbgo-first-state { border-color: var(--line); background: var(--hd-cream-surface-soft); }
-#app:not(.is-consumer-home) .recommended-product-card,
 #app:not(.is-consumer-home) .box-recommend-card { border-color: var(--line); background: var(--hd-espresso-raised); }
-#app:not(.is-consumer-home) .recommended-product-card { box-shadow: var(--shadow-sm); }
-#app:not(.is-consumer-home) .recommended-copy h3,
+
 #app:not(.is-consumer-home) .box-recommend-card h3 { color: var(--ink); }
-#app:not(.is-consumer-home) .recommended-copy p,
 #app:not(.is-consumer-home) .box-recommend-card p { color: var(--mute); }
-#app:not(.is-consumer-home) .recommend-score { background: var(--hd-leaf-surface-highlight); color: var(--hd-text-soft-positive); }
+
 #app:not(.is-consumer-home) .box-recommend-test { border-color: var(--hd-leaf-border); background: var(--hd-leaf-surface-soft); }
 #app:not(.is-consumer-home) .herbgo-found-card { color: var(--hd-ink); }
 #app:not(.is-consumer-home) .herbgo-found-copy h3 { color: var(--hd-ink); }
@@ -378,17 +374,11 @@
 #app:not(.is-consumer-home) .campaign-no-responses { color: var(--mute); }
 #app:not(.is-consumer-home) .campaign-outcome-form { border-color: var(--line); }
 #app:not(.is-consumer-home) .campaign-decision-options span { border-color: var(--line); background: var(--hd-cream-surface-soft); color: var(--ink); }
-#app:not(.is-consumer-home) .campaign-decision-options span,
-#app:not(.is-consumer-home) .price-response-option span { min-height: 44px; }
+#app:not(.is-consumer-home) .campaign-decision-options span { min-height: 44px; }
 #app:not(.is-consumer-home) .campaign-decision-options input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--hd-ink); }
-#app:not(.is-consumer-home) .campaign-decision-options input:focus-visible + span,
-#app:not(.is-consumer-home) .price-response-option input:focus-visible + span { outline-color: var(--leaf); }
+#app:not(.is-consumer-home) .campaign-decision-options input:focus-visible + span { outline-color: var(--leaf); }
 #app:not(.is-consumer-home) .form-notice { color: var(--hd-text-soft-positive); }
-#app:not(.is-consumer-home) .review-price-field { border-color: var(--line); }
-#app:not(.is-consumer-home) .review-price-field legend { color: var(--ink); }
-#app:not(.is-consumer-home) .review-price-field legend small { color: var(--mute); }
-#app:not(.is-consumer-home) .price-response-option span { border-color: var(--line); background: var(--hd-cream-surface-soft); color: var(--mute); }
-#app:not(.is-consumer-home) .price-response-option input:checked + span { border-color: var(--ink-soft); background: var(--ink-soft); color: var(--hd-ink); }
+
 #app:not(.is-consumer-home) .test-campaign-preview { background: var(--hd-leaf-surface); }
 #app:not(.is-consumer-home) .test-campaign-preview > strong { color: var(--ink); }
 #app:not(.is-consumer-home) .box-results-link { color: var(--mute); }
@@ -436,12 +426,7 @@
   #app:not(.is-consumer-home) .profile-form-row { grid-template-columns: 1fr; gap: 6px; }
   #app:not(.is-consumer-home) .profile-form-actions { flex-direction: column; align-items: stretch; }
   #app:not(.is-consumer-home) .profile-form-actions .button { width: 100%; }
-  #app:not(.is-consumer-home) .recommended-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  #app:not(.is-consumer-home) .recommended-copy { padding: 10px 9px 8px; }
-  #app:not(.is-consumer-home) .recommended-copy h3 { font-size: 15px; }
-  #app:not(.is-consumer-home) .recommended-copy p { min-height: 42px; font-size: 9px; }
-  #app:not(.is-consumer-home) .recommended-actions { grid-template-columns: 1fr; gap: 6px; padding: 0 9px 10px; }
-  #app:not(.is-consumer-home) .recommended-actions .button { min-height: 44px; font-size: 10px; }
+
   #app:not(.is-consumer-home) .box-recommendation-grid { grid-template-columns: 1fr; gap: 9px; }
   #app:not(.is-consumer-home) .box-recommend-card { min-height: 0; padding: 14px; }
   #app:not(.is-consumer-home) .herbgo-panel { grid-template-columns: 1fr; }

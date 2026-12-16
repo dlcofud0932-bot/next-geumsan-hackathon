@@ -20,12 +20,32 @@
       .slice(0, limit);
   }
 
-  /* 좋았던 점과 개선 의견을 나눠 적은 후기는 나눠서, 한 문장으로 온 후기는 양쪽에서 살펴본다. */
+  const LIKED = /좋(?!겠|지 ?않)|만족(?!스럽지)|깔끔|은은|향긋|부드러|부드럽|고소|구수|달콤|간편|(?<!불)편하|(?<!불)편해|맛있(?!지 ?않)|괜찮|추천|부담 ?없|상쾌|시원/g;
+  const DISLIKED = /좋지 ?않|맛있지 ?않|만족스럽지|아쉽|아쉬|강해|강하|강한|비싸|비쌉|불편|별로|싫|밍밍|싱거|싱겁|부담(?! ?없)|쓴맛|씁쓸|써요|텁텁|떫|약해|약하|부족|실망|어려|적어요/g;
+  const WISHED = /좋겠|했으면|였으면|았으면|었으면|바라|바랍/;
+
+  /* 한 문장으로 온 후기를 "지만·는데" 앞뒤로 나눠 좋았던 부분과 아쉬운 부분을 가른다. 어느 쪽인지 알 수 없으면 넣지 않는다. */
+  function splitOpinion(text) {
+    const parts = text.split(/(?<=지만|는데|은데|[.!?])[,\s]+|\n+/).map((part) => part.trim()).filter(Boolean);
+    return parts.flatMap((part, index) => {
+      const last = (pattern) => [...part.matchAll(pattern)].pop()?.index ?? -1;
+      const liked = last(LIKED);
+      const notBad = /(?:쓰|강하|불편하|비싸|부담스럽|떫|텁텁하)지 ?않/.test(part);
+      const kind = WISHED.test(part) || (!notBad && last(DISLIKED) > liked) ? "concerns" : notBad || liked >= 0 ? "positive" : null;
+      return kind ? [[kind, `${index > 0 ? "… " : ""}${part}${index < parts.length - 1 && !/[.!?]$/.test(part) ? " …" : ""}`]] : [];
+    });
+  }
+
+  /* 좋았던 점과 개선 의견을 나눠 적은 후기는 나눠서, 한 문장으로 온 후기는 좋았던 부분과 아쉬운 부분을 갈라서 본다. */
   function splitFeedback(reviews) {
-    const clean = (value) => String(value || "").trim();
+    /* "없어요"처럼 내용이 없는 답은 의견으로 세지 않는다. */
+    const isBlank = (value) => /^(?:(?:딱히|특별히|아직|별로|개선할|아쉬운|좋았던)?\s*(?:점은?|것은?|건)?\s*없(?:음|어요|습니다|다|네요|었어요|었습니다)?|[-.xX]+)[.!~\s]*$/.test(value);
+    const clean = (value) => { const text = String(value || "").trim(); return isBlank(text) ? "" : text; };
     const positive = [];
     const concerns = [];
+    const sources = { positive: [], concerns: [] };
     let count = 0;
+    const add = (list, key, text, review) => { list.push(text); sources[key].push(review.source === "organizer" ? "organizer" : "serviceDemo"); };
     reviews.forEach((review) => {
       const likes = clean(review.likes);
       const improvements = clean(review.improvements);
@@ -33,14 +53,60 @@
       if (!likes && !improvements && !text) return;
       count += 1;
       if (likes || improvements) {
-        if (likes) positive.push(likes);
-        if (improvements) concerns.push(improvements);
+        if (likes) add(positive, "positive", likes, review);
+        if (improvements) add(concerns, "concerns", improvements, review);
       } else {
-        positive.push(text);
-        concerns.push(text);
+        splitOpinion(text).forEach(([kind, part]) => add(kind === "positive" ? positive : concerns, kind, part, review));
       }
     });
-    return { positive, concerns, count };
+    return { positive, concerns, count, sources };
+  }
+
+  /* 의견에 실제로 나온 낱말로만 무엇에 대한 이야기인지 찾는다. 찾지 못하면 추측하지 않는다. */
+  const ASPECTS = [
+    ["포장", /포장|패키지|봉투|뚜껑|용기|상자|박스/], ["가격", /가격|비싸|비쌉|저렴/], ["양", /용량|양이|양은|양을/],
+    ["향", /향(?!상)|냄새/], ["맛", /맛|쓰다|써요|씁쓸|달콤|달달|고소|구수|새콤|단맛|마시기/],
+  ];
+
+  function findAspect(text) {
+    return ASPECTS.find(([, pattern]) => pattern.test(text))?.[0] || null;
+  }
+
+  function keepDirection(text) {
+    const aspect = findAspect(text);
+    if (/간편|편하|편리|부담 ?없/.test(text)) return "간편하게 즐길 수 있는 점을 상품의 장점으로 살리는 것을 검토해 보세요.";
+    if (!aspect) return "어떤 점이 좋았는지 다음 평가에서 한 가지 더 물어보세요.";
+    return `현재의 ${withJosa(aspect, "을", "를")} 상품의 장점으로 유지하는 것을 검토해 보세요.`;
+  }
+
+  function improveDirection(text) {
+    const aspect = findAspect(text);
+    if (aspect === "가격") return "가격이나 용량을 바꾼 구성의 반응을 다음 평가에서 비교해 보세요.";
+    if (aspect === "포장") return "포장을 바꾼 구성의 반응을 다음 평가에서 확인해 보세요.";
+    if (aspect === "양") return "용량을 바꾼 구성의 반응을 다음 평가에서 확인해 보세요.";
+    const stronger = /싱겁|싱거|밍밍|약하|약해|연해|연한 편|진하(?:면|게)|진했으면/.test(text);
+    const weaker = /강하|강해|강한|너무 진|연하(?:면|게)|연했으면|줄여|줄이|줄였|부담|쓴맛|쓰다|써요|씁쓸|자극/.test(text);
+    if (stronger !== weaker) {
+      const subject = aspect || "맛이나 향";
+      return weaker
+        ? `${subject}의 강도를 낮춘 구성의 반응을 다음 시식에서 확인해 보세요.`
+        : `${withJosa(subject, "을", "를")} 더 진하게 한 구성의 반응을 다음 시식에서 확인해 보세요.`;
+    }
+    return aspect
+      ? `${withJosa(aspect, "이", "가")} 어떻게 아쉬웠는지 다음 평가에서 한 가지 더 물어보세요.`
+      : "아쉬웠던 이유가 맛인지 향인지 다음 평가에서 한 가지 더 물어보세요.";
+  }
+
+  /* 소개 문구는 등록된 맛·향·단위로만 만든다. 후기나 효능은 넣지 않는다. */
+  function productIntro(product) {
+    const clean = (value) => String(value || "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    const rawFlavor = clean(product.flavor);
+    const flavor = !rawFlavor || /(?:함|맛|향)$/.test(rawFlavor) ? rawFlavor : `${rawFlavor}${/콤$/.test(rawFlavor) ? "한" : ""} 맛`;
+    const aroma = clean(product.aroma);
+    const traits = flavor && aroma && !aroma.includes(flavor) && !flavor.includes(aroma)
+      ? `${withJosa(flavor, "과", "와")} ${withJosa(aroma, "을", "를")} 담은 `
+      : flavor || aroma ? `${withJosa(aroma.includes(flavor) ? aroma : flavor, "을", "를")} 담은 ` : "";
+    return `${traits}${product.name}${product.unit ? ` (${product.unit})` : ""}`;
   }
 
   /* 받침에 맞는 조사: withJosa("쑥", "을", "를") → "쑥을" */
@@ -122,6 +188,9 @@
               name: product.name,
               format: product.format,
               ingredients: product.ingredients,
+              flavor: product.flavor || null,
+              aroma: product.aroma || null,
+              unit: product.unit || null,
               brand: product.brand || null,
               origin: product.origin,
               producer: product.producer,
@@ -191,7 +260,7 @@
       improvement = "다음 평가에서 맛·향 중 선호 또는 비선호 이유를 한 가지씩 물어보세요.";
     }
     if (feedback.concernExamples?.length) {
-      improvement = `실제 개선 의견 ${feedback.concernCount}건 중 “${feedback.concernExamples[0]}”라는 의견이 있었습니다. 상품 정보와 대조하고 추가 시식으로 원인을 확인하세요.`;
+      improvement = `실제 개선 의견 ${feedback.concernCount}건 중 “${feedback.concernExamples[0]}”라는 의견이 있었습니다. ${improveDirection(feedback.concernExamples[0])}`;
     }
     const feedbackInsight = feedback.positiveCount || feedback.concernCount
       ? `좋았던 점 ${feedback.positiveCount}건, 개선 의견 ${feedback.concernCount}건이 접수됐습니다.${feedback.positiveKeywords.length ? ` 선호 키워드: ${feedback.positiveKeywords.map((item) => item.word).join("·")}.` : ""}${feedback.concernKeywords.length ? ` 개선 키워드: ${feedback.concernKeywords.map((item) => item.word).join("·")}.` : ""}${feedback.positiveExamples?.length ? ` 긍정 의견 예: “${feedback.positiveExamples[0]}”.` : ""}${feedback.concernExamples?.length ? ` 개선 의견 예: “${feedback.concernExamples[0]}”.` : ""}`
@@ -233,9 +302,8 @@
         nameCandidates,
         concept: `금산 약초를 일상의 새로운 맛 경험으로 소개하는 ${herbName} 브랜드 방향`,
         story: `${withJosa(productName, "을", "를")} 통해 ${herbName} 가공품을 가볍게 발견하는 경험을 제안합니다. 원산지, 생산자, 재배 과정에 관한 실제 정보가 확인되기 전까지 해당 사실은 이야기 문안에 넣지 않습니다.`,
-        productCopy: feedback.positiveExamples?.length
-          ? `${productName} — ${withJosa(herbName, "을", "를")} 활용한 ${format} 시연 상품입니다. 체험 의견: “${feedback.positiveExamples[0]}” 상품 정보와 대조한 뒤 소개 문구를 확정해 주세요.`
-          : `${productName} — ${withJosa(herbName, "을", "를")} 활용한 ${format} 시연 상품입니다. 상품 정보와 원재료 표시는 실제 자료 확인 후 확정해 주세요.`,
+        productCopy: facts.product ? productIntro(facts.product) : `${withJosa(herbName, "을", "를")} 활용한 ${format}`,
+        copyBasis: `${facts.product ? "등록된 맛·향·판매 단위" : "등록된 약초 정보"}만 사용했어요.${feedback.positiveExamples?.length ? ` 참고한 긍정 의견 ${feedback.positiveCount}건 중 하나: “${feedback.positiveExamples[0]}”` : ""}`,
       },
       disclaimer: "기획 검토를 위한 규칙 기반 시연 결과입니다. 실제 AI API를 호출하지 않았으며, 제조 가능성·시장성·표시 광고 적합성을 보장하지 않습니다.",
     };
@@ -246,6 +314,8 @@
     createDemoResponse,
     findKeywords,
     splitFeedback,
+    keepDirection,
+    improveDirection,
     withJosa,
   };
 })();

@@ -5,20 +5,6 @@
 .recommend-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 21px; border: 1.5px dashed var(--line); border-radius: 16px; background: color-mix(in srgb,var(--card) 62%,transparent); }
 .recommend-empty h3 { margin: 3px 0; color: var(--ink); font: 400 22px/1.2 var(--font-display); }
 .recommend-empty p { margin: 0; color: var(--mute); font-size: 13px; }
-.recommended-product-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 14px; }
-.recommended-product-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--hd-radius-recommendation); background: var(--card); box-shadow: var(--shadow-sm); }
-.recommended-rank { position: absolute; z-index: 2; top: 12px; left: 12px; width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--card); font: 400 12px/1 var(--font-display); }
-.recommended-image { width: 100%; display: block; padding: 0; overflow: hidden; border: 0; background: var(--soft); }
-.recommended-image img { width: 100%; aspect-ratio: 1.5; display: block; object-fit: cover; transition: transform .25s ease; }
-.recommended-image:hover img { transform: scale(1.035); }
-.recommended-copy { display: grid; gap: 5px; padding: 14px 14px 10px; }
-.recommended-copy h3 { margin: 0; color: var(--ink); font: 400 20px/1.2 var(--font-display); }
-.recommended-copy p { min-height: 34px; margin: 0; color: var(--mute); font-size: 11px; }
-.recommended-copy strong { color: var(--ink); font-size: 14px; }
-.recommended-copy strong small { color: var(--mute); font-size: 10px; font-weight: 500; }
-.recommend-score { justify-self: start; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb,var(--leaf) 16%,var(--card)); color: var(--green-deep); font-size: 9px; font-weight: 700; }
-.recommended-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 0 14px 14px; }
-.recommended-actions .button { min-height: 41px; padding-inline: 9px; font-size: 11px; }
 
 .box-recommendations-section { margin-top: 28px; padding: clamp(18px,3vw,30px); border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb,var(--card) 72%,transparent); }
 .box-recommendations-section .section-heading { margin-bottom: 20px; }
@@ -51,7 +37,7 @@
 .taste-choice input:focus-visible + span { outline: 3px solid var(--leaf); outline-offset: 3px; }
 .profile-form-row { display: grid; grid-template-columns: minmax(150px,.4fr) minmax(220px,.6fr); align-items: center; gap: 12px; max-width: 570px; }
 .profile-form-row label { color: var(--ink); font-size: 12px; font-weight: 700; }
-.profile-form-row select, .excluded-ingredient-field input, .seller-form input, .seller-form select, .seller-form textarea, .campaign-outcome-form select, .campaign-outcome-form textarea, .review-price-field select { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid color-mix(in srgb,var(--ink) 25%,transparent); border-radius: 8px; background: var(--card); color: var(--ink); font: 500 13px/1.4 var(--font-body); }
+.profile-form-row select, .excluded-ingredient-field input, .seller-form input, .seller-form select, .seller-form textarea, .campaign-outcome-form select, .campaign-outcome-form textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid color-mix(in srgb,var(--ink) 25%,transparent); border-radius: 8px; background: var(--card); color: var(--ink); font: 500 13px/1.4 var(--font-body); }
 .exclude-product-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 7px; }
 .exclude-product-grid label { min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb,var(--bg) 50%,var(--card)); color: var(--ink); font-size: 11px; cursor: pointer; }
 .exclude-product-grid input, .seller-check-label input { width: 16px; height: 16px; flex: none; accent-color: var(--leaf); }
@@ -137,7 +123,7 @@
 .seller-form-grid > label, .campaign-outcome-form > label:not(.seller-check-label) { min-width: 0; display: grid; gap: 5px; color: var(--ink); font-size: 11px; font-weight: 700; }
 .seller-form-grid > label small { color: var(--mute); font-size: 9px; font-weight: 400; line-height: 1.5; }
 .seller-full-row { grid-column: 1/-1; }
-.seller-form input:focus, .seller-form select:focus, .seller-form textarea:focus, .campaign-outcome-form select:focus, .campaign-outcome-form textarea:focus, .review-price-field select:focus { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.seller-form input:focus, .seller-form select:focus, .seller-form textarea:focus, .campaign-outcome-form select:focus, .campaign-outcome-form textarea:focus { outline: 2px solid var(--leaf); outline-offset: 2px; }
 .seller-check-label { display: flex; align-items: flex-start; gap: 9px; color: var(--ink); font-size: var(--service-detail-size); line-height: 1.55; }
 .seller-check-label input { margin: 2px 0 0; }
 .seller-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -200,15 +186,7 @@
 .campaign-decision-options input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--card); }
 .campaign-decision-options input:focus-visible + span { outline: 3px solid var(--leaf); outline-offset: 2px; }
 .form-notice { margin: 0; color: var(--green-deep); font-size: 11px; }
-.review-price-field { min-width: 0; display: grid; gap: 7px; margin: 0; padding: 0 0 9px; border: 0; border-bottom: 1px solid var(--line); }
-.review-price-field legend { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; padding: 0; color: var(--ink); font-size: 10px; font-weight: 700; }
-.review-price-field legend small { color: var(--mute); font-size: 9px; font-weight: 400; }
-.price-response-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(75px,1fr)); gap: 6px; }
-.price-response-option { position: relative; cursor: pointer; }
-.price-response-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.price-response-option span { min-height: 35px; display: grid; place-items: center; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--mute); font-size: 9px; transition: border-color .15s ease,background .15s ease,color .15s ease; }
-.price-response-option input:checked + span { border-color: var(--ink); background: var(--ink); color: var(--card); }
-.price-response-option input:focus-visible + span { outline: 3px solid var(--leaf); outline-offset: 2px; }
+
 .review-comment-field { display: grid; gap: 5px; color: var(--ink); font-size: 10px; font-weight: 700; }
 .review-comment-field textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: 400 11px/1.5 var(--font-body); resize: vertical; }
 .review-comment-field textarea:focus { outline: 2px solid var(--leaf); outline-offset: 2px; }
@@ -276,6 +254,9 @@
 .reaction-count-grid strong { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
 .reaction-analytics-note { margin: 10px 0 0; color: var(--mute); font-size: 11px; line-height: 1.55; }
 .signal-card > strong { overflow-wrap: anywhere; }
+#app:not(.is-consumer-home) .signal-card .signal-basis { margin-top: 8px; color: var(--mute); font-size: 12px; }
+#app:not(.is-consumer-home) .plan-brand-card .copy-draft p { color: var(--ink); font-size: 15px; line-height: 1.55; }
+#app:not(.is-consumer-home) .plan-brand-card .copy-draft small { display: block; margin-top: 8px; color: var(--mute); font-size: 12px; line-height: 1.5; }
 
 @media (max-width: 1050px) {
   .metric-grid-p0 { grid-template-columns: repeat(3,minmax(0,1fr)); }
@@ -297,15 +278,7 @@
   .taste-choice-options { gap: 6px; }
   .taste-choice span { min-height: 38px; padding-inline: 10px; font-size: 10px; }
   .profile-form-row { grid-template-columns: 1fr; gap: 6px; }
-  .recommended-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-  .recommended-product-card { border-radius: 12px; }
-  .recommended-copy { padding: 10px 9px 8px; }
-  .recommended-copy h3 { font-size: 15px; }
-  .recommended-copy p { min-height: 47px; font-size: 9px; }
-  .recommend-score { font-size: 8px; }
-  .recommended-copy strong { font-size: 11px; }
-  .recommended-actions { grid-template-columns: 1fr; gap: 5px; padding: 0 9px 10px; }
-  .recommended-actions .button { min-height: 37px; font-size: 10px; }
+
   .herbgo-found-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .herbgo-character { max-width: 150px; }
   .herbgo-tastes { justify-content: center; }
@@ -329,4 +302,49 @@
   .metric-grid-p0 .metric-card:last-child { grid-column: 1/-1; }
   .box-choice-test .box-choice-art { min-height: 190px; }
   .box-results-link { font-size: 10px; }
+}
+
+/* 주문할 수 없을 때 버튼 아래에 이유와 바꿀 곳을 알려준다. */
+#app:not(.is-consumer-home) .order-blocked-reason { margin: 12px 0; color: var(--ink); font-size: 14px; line-height: 1.6; }
+
+/* 내 주문·평가: 평가 → 추천 → 다음 박스로 이어지는 영역 */
+.preference-reaction-jump { justify-self: start; min-height: 32px; font-size: 13px; }
+
+/* 추천 카드: 홈의 인기 음료 카드(.popular-card)와 같은 밝은 바탕·기운 세로 카드·이름표 */
+.recommend-stage { --ink: var(--hd-dark-ink); --sub: var(--hd-market-sub); --mute: var(--hd-market-sub); --line: var(--hd-market-line); --leaf: var(--hd-leaf-deep); --sand: var(--hd-dark-ink); --cta: var(--hd-dark-ink); --cta-ink: var(--hd-cream); --service-button-hover: #45342a; position: relative; isolation: isolate; overflow: clip; padding: clamp(26px,3.4vw,44px) clamp(18px,3vw,38px) clamp(20px,2.4vw,30px); border-radius: 24px; background: var(--hd-market); color: var(--ink); color-scheme: light; }
+.recommend-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(16px,2.6vw,36px); margin: 0; padding: 0; list-style: none; }
+.recommend-item { display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; align-content: start; text-align: center; }
+.recommend-item:nth-child(even) { padding-top: 18px; }
+.recommend-item h3 { position: relative; width: 100%; max-width: 236px; margin: 0 0 30px; }
+.popular-card.recommend-card { max-width: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.popular-card.recommend-card > b { opacity: 1; transform: translate(-50%,-50%); transition: none; }
+.recommend-card img { aspect-ratio: 3 / 4; object-fit: cover; }
+#app:not(.is-consumer-home) .recommend-card:focus-visible { outline: none; }
+.recommend-item p { margin: 0 0 8px; color: var(--sub); font-size: 14px; line-height: 1.5; text-wrap: balance; }
+.recommend-item strong { margin-bottom: 12px; color: var(--ink); font-size: 16px; }
+.recommend-item strong small { color: var(--sub); font-size: 12px; font-weight: 500; }
+#app:not(.is-consumer-home) .recommend-stage .button { min-height: 44px; padding-inline: 22px; background: var(--hd-dark-ink); color: var(--hd-cream); font-size: 14px; }
+#app:not(.is-consumer-home) .recommend-stage .button:hover { background: var(--service-button-hover); }
+.order-next-box { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: clamp(22px,2.6vw,32px); padding-top: 22px; border-top: 1px solid var(--line); }
+.order-next-box h3 { margin: 0 0 4px; color: var(--ink); font: 400 20px/1.3 var(--font-display); }
+.order-next-box p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.6; }
+.order-next-box .button { flex: none; }
+@media (max-width: 900px) {
+  .recommend-cards { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 34px; }
+}
+@media (max-width: 760px) {
+  .recommend-stage { border-radius: 18px; }
+  .recommend-item h3 { margin-bottom: 24px; }
+  .popular-card.recommend-card > b { padding: 5px 11px; font-size: 14px; }
+  .recommend-item p { font-size: 13px; }
+  .order-next-box { flex-direction: column; align-items: stretch; gap: 14px; }
+}
+
+/* 가격 응답이 없으면 가격 칸 없이 배치한다. */
+.metric-grid-p0.is-without-price { grid-template-columns: repeat(4,minmax(0,1fr)); }
+#app:not(.is-consumer-home) .is-without-price .reaction-analytics { grid-column: auto; }
+#app:not(.is-consumer-home) .is-without-price .reaction-count-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media (max-width: 1100px) {
+  #app:not(.is-consumer-home) .metric-grid-p0.is-without-price { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #app:not(.is-consumer-home) .metric-grid-p0.is-without-price .metric-card:last-child { grid-column: auto; }
 }
