@@ -10,7 +10,7 @@
   --hd-paper: #f6eee2;
   --hd-dark-ink: #2b1f17;
   --hd-line: rgba(244,234,217,.38);
-  /* 홈 섹션 바탕: 갈색(상자) 사이에 약초밭의 초록과 종이색을 한 번씩 둔다 */
+  /* 홈 섹션 바탕: 갈색(박스) 사이에 약초밭의 초록과 종이색을 한 번씩 둔다 */
   --hd-field: #2d3a29;
   --hd-field-line: rgba(233,238,218,.26);
   --hd-market: #f0e5d4;
@@ -313,7 +313,7 @@
   .inside-hero h1 { font-size: 43px; }
 }
 
-/* 높이가 낮은 PC 창: 마지막 장면의 글을 줄여 상자 자리를 남긴다 */
+/* 높이가 낮은 PC 창: 마지막 장면의 글을 줄여 박스 자리를 남긴다 */
 @media (min-width: 700px) and (max-height: 720px) {
   .inside-closing h2 { margin: 6px 0 8px; font-size: 38px; }
   .inside-closing > p { margin-bottom: 14px; font-size: 14px; }

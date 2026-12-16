@@ -110,8 +110,8 @@
     base: "/reference-assets/inside-box/05-base.webp",
   };
 
-  /* 첫 화면 상자 주변에 놓이는 약초. 좌표는 insideBoxParts와 같은 장면 좌표(중심 x·y, 폭)이고
-     dx·dy는 상자가 열릴 때 물러나는 방향이다. back은 상자 뒤, closing은 마지막 장면에도 다시 나온다. */
+  /* 첫 화면 박스 주변에 놓이는 약초. 좌표는 insideBoxParts와 같은 장면 좌표(중심 x·y, 폭)이고
+     dx·dy는 박스가 열릴 때 물러나는 방향이다. back은 박스 뒤, closing은 마지막 장면에도 다시 나온다. */
   const HERO_HERBS = [
     { file: "herb-mint.webp", cx: 277, cy: 1332, w: 253, ratio: 0.551, dx: -260, dy: 10, back: true, closing: true },
     { file: "herb-doraji.webp", cx: 785, cy: 1315, w: 238, ratio: 0.629, dx: 280, dy: -10, back: true, closing: true },
@@ -1006,7 +1006,7 @@
     const openTests = getOpenTestCampaigns();
     return `
       <section class="inside-box-section" id="box" aria-labelledby="box-title">
-        <div class="inside-box-section-head"><div><div class="inside-eyebrow">A BOX OF GEUMSAN · TASTE & TEST</div><h2 id="box-title">어떤 상자를<br />열어볼까요?</h2><p>기존 약초 상품을 발견하는 박스와 판매 준비가 끝난 신제품을 테스트하는 박스는 목적과 구성이 달라요.</p></div>${renderBoxEmblem()}</div>
+        <div class="inside-box-section-head"><div><div class="inside-eyebrow">A BOX OF GEUMSAN · TASTE & TEST</div><h2 id="box-title">어떤 박스를<br />열어볼까요?</h2><p>기존 약초 상품을 발견하는 박스와 판매 준비가 끝난 신제품을 테스트하는 박스는 목적과 구성이 달라요.</p></div>${renderBoxEmblem()}</div>
         <div class="inside-box-choice-grid">
           <article class="inside-box-choice"><img class="inside-box-choice-photo" src="/reference-assets/box-s.webp" width="1024" height="1024" alt="약초 상품이 담긴 발견 박스 연출 이미지" loading="lazy" /><span class="inside-eyebrow">01 · PRODUCT DISCOVERY</span><h3>약초 발견 박스</h3><p>취향에 맞는 상품을 일부 먼저 고려하고, 나머지는 기존 판매 상품 중 무작위로 구성합니다. 상품명은 개봉 전 비공개예요.</p><div class="inside-box-choice-meta"><span>${BOX_ITEMS}개 구성</span><strong>${money(BOX_PRICES.basic)}</strong></div><button class="inside-btn" type="button" data-action="choose-box" data-box-type="basic">발견 박스 구성 보기 <span aria-hidden="true">→</span></button></article>
           <article class="inside-box-choice inside-box-birthday"><img class="inside-box-choice-photo" src="${herbImage(herb)}" width="1024" height="1024" alt="${escapeHtml(herb.name)} 연출 이미지" loading="lazy" /><span class="inside-eyebrow">02 · BIRTH HERB</span><h3>${escapeHtml(herb.name)} 탄생 약초 박스</h3><p>탄생 약초 ${escapeHtml(herb.name)} 관련 상품을 최소 1개 포함하고, 남은 자리는 취향과 제외 조건을 반영해 구성합니다.</p><div class="inside-box-choice-meta"><span>${BOX_ITEMS}개 구성</span><strong>${money(BOX_PRICES.birthday)}</strong></div><button class="inside-btn is-ghost" type="button" data-action="choose-box" data-box-type="birthday">탄생 약초 박스 구성 보기 <span aria-hidden="true">→</span></button></article>
@@ -1019,11 +1019,11 @@
   function insideBoxParts(herb, month) {
     const sampleCount = getOpenTestCampaigns().length;
     return [
-      { id: 1, key: "lid", file: "01-lid.webp", x: 317, y: 53, w: 383, h: 228, ay: 1084, dy: 0, title: "뚜껑", desc: `${month}월 출하 달과 금산 약초를 만나는 크라프트 상자` },
+      { id: 1, key: "lid", file: "01-lid.webp", x: 317, y: 53, w: 383, h: 228, ay: 1084, dy: 0, title: "뚜껑", desc: `${month}월 출하 달과 금산 약초를 만나는 크라프트 박스` },
       { id: 2, key: "cards", file: "02-cards.webp", x: 319, y: 281, w: 357, h: 210, ay: 1196, dy: 0, title: "경험 카드", desc: "약초 이야기와 맛·향 평가를 잇는 카드" },
       { id: 3, key: "herb", file: "03-herb.webp", x: 376, y: 504, w: 266, h: 299, ay: 1150, dy: 0, title: "탄생 약초", desc: `${month}월 시연 매칭 · ${herb.name}` },
       { id: 4, key: "jar", file: "04-jar.webp", x: 406, y: 812, w: 203, h: 321, ay: 1140, dy: 0, title: sampleCount ? "신제품 테스트 샘플" : "약초 가공상품", desc: sampleCount ? "판매 준비 확인된 신제품 테스트 박스 전용 샘플" : "판매 중인 약초 가공상품 · 테스트 샘플은 모집 시 별도 안내" },
-      { id: 5, key: "base", file: "05-base.webp", x: 320, y: 1128, w: 377, h: 354, ay: 1128, dy: 0, title: "칸막이 상자", desc: `상품 ${BOX_ITEMS}종을 담는 발견 박스 본체` },
+      { id: 5, key: "base", file: "05-base.webp", x: 320, y: 1128, w: 377, h: 354, ay: 1128, dy: 0, title: "칸막이 박스", desc: `상품 ${BOX_ITEMS}종을 담는 발견 박스 본체` },
     ];
   }
 
@@ -1042,7 +1042,7 @@
             <div class="inside-hero" id="inside-hero">
               <div class="inside-eyebrow">HERB DISCOVERY · 발견 박스</div>
               <h1 id="hero-title">Inside<br />the Box.</h1>
-              <p>한 상자에 금산의 한 달.<br />스크롤하면 다섯 가지가 하나씩 열립니다.</p>
+              <p>한 박스에 금산의 한 달.<br />스크롤하면 다섯 가지가 하나씩 열립니다.</p>
               <div class="inside-hero-actions">
                 <button class="inside-btn" type="button" data-action="navigate" data-view="discover" data-target="birth-experience">탄생 약초 확인</button>
                 <button class="inside-btn is-ghost" type="button" data-action="navigate" data-view="products">상품 둘러보기</button>
@@ -1060,7 +1060,7 @@
 
             <div class="inside-closing is-hidden" id="inside-closing">
               <div class="inside-eyebrow">A BOX OF GEUMSAN · TRY & TELL US</div>
-              <h2>다섯 가지,<br />한 상자.</h2>
+              <h2>다섯 가지,<br />한 박스.</h2>
               <p>기본 발견 박스로 약초 상품을 만나거나,<br />모집 중인 신제품 테스트에 참여해 주세요.</p>
               <div class="inside-closing-actions">
                 <button class="inside-btn" type="button" data-action="navigate" data-view="boxes">발견 박스 보기</button>
@@ -1077,7 +1077,7 @@
 
         <section class="inside-after" aria-labelledby="inside-list-title">
           <div class="inside-eyebrow">WHAT'S INSIDE</div>
-          <h2 id="inside-list-title">상자 속 다섯 가지</h2>
+          <h2 id="inside-list-title">박스 속 다섯 가지</h2>
           <ol class="inside-part-list">
             ${parts.map((part) => `<li><span class="inside-part-image"><img src="/reference-assets/inside-box/${part.file}" width="${part.w}" height="${part.h}" alt="" loading="lazy" /></span><span class="inside-part-number">${String(part.id).padStart(2,"0")}</span><span class="inside-part-title">${escapeHtml(part.title)}</span><span class="inside-part-desc">${escapeHtml(part.desc)}</span></li>`).join("")}
           </ol>
@@ -1470,8 +1470,8 @@
       <main class="page-shell page-shell-narrow box-selection-shell">
         <section class="service-intro box-service-intro" aria-labelledby="service-title">
           <div>
-            <h1 id="service-title">어떤 상자를<br />열어볼까요?</h1>
-            <p>금산 약초를 만나는 세 가지 상자예요. 마음에 드는 박스를 고르고 구성을 확인해 보세요.</p>
+            <h1 id="service-title">어떤 박스를<br />열어볼까요?</h1>
+            <p>금산 약초를 만나는 박스가 세 가지 있어요. 마음에 드는 걸 골라 구성을 확인해 보세요.</p>
             ${renderBoxSteps(0)}
           </div>
           ${renderBoxEmblem()}
@@ -1490,7 +1490,7 @@
     if (!order) {
       return `
         <main class="page-shell page-shell-narrow">
-          <section class="order-empty" aria-labelledby="order-empty-title"><h1 id="order-empty-title">아직 주문이 없어요.</h1><p>랜덤박스 또는 개별 상품을 시연 주문하면 여기서 확인하고 평가할 수 있습니다.</p><button class="button button-dark" type="button" data-action="navigate" data-view="boxes">발견 박스 보기 <span aria-hidden="true">→</span></button></section>
+          <section class="order-empty" aria-labelledby="order-empty-title"><h1 id="order-empty-title">아직 주문이 없어요.</h1><p>랜덤 박스 또는 개별 상품을 시연 주문하면 여기서 확인하고 평가할 수 있습니다.</p><button class="button button-dark" type="button" data-action="navigate" data-view="boxes">발견 박스 보기 <span aria-hidden="true">→</span></button></section>
         </main>`;
     }
 
@@ -1522,17 +1522,17 @@
     return `
       <main class="page-shell page-shell-narrow">
         ${isSingleOrder ? "" : renderBoxSteps(2)}
-        <section class="order-page-heading"><div><h1>${isSingleOrder ? "상품 주문 · 평가" : "나의 발견 상자"}</h1><p>${boxLabel} · 주문번호 ${escapeHtml(order.id)}</p></div><button class="text-button" type="button" data-action="navigate" data-view="boxes">${isSingleOrder ? "발견 박스 보기" : "다른 박스 보기"} <span aria-hidden="true">↗</span></button></section>
+        <section class="order-page-heading"><div><h1>${isSingleOrder ? "상품 주문 · 평가" : "나의 랜덤 박스"}</h1><p>${boxLabel} · 주문번호 ${escapeHtml(order.id)}</p></div><button class="text-button" type="button" data-action="navigate" data-view="boxes">${isSingleOrder ? "발견 박스 보기" : "다른 박스 보기"} <span aria-hidden="true">↗</span></button></section>
         ${orders.length > 1 ? `<div class="seller-toolbar"><div><label for="order-history">시연 주문 선택</label><select id="order-history">${orders.map((item) => `<option value="${escapeHtml(item.id)}"${item.id === order.id ? " selected" : ""}>${escapeHtml(new Date(item.createdAt).toLocaleString("ko-KR"))} · ${escapeHtml(item.id)}</option>`).join("")}</select></div></div>` : ""}
         <section class="order-status-card ${opened ? "is-opened" : "is-sealed"}">
           <div class="order-status-illustration">${orderArtwork}</div>
-          <div class="order-status-copy"><h2>${isSingleOrder ? "선택한 상품을 평가해 주세요." : opened ? "오늘의 발견을 확인해요." : "상자 안의 구성은 아직 비밀이에요."}</h2><p>${isSingleOrder ? "실제 결제는 없으며, 상품 상세와 평가 연결을 확인하는 모의 주문입니다." : opened ? order.boxType === "test" ? "테스트 샘플과 함께 배정된 상품을 확인하고 맛·향·구매 의향을 평가해 주세요." : "주문 시 무작위 배정된 상품을 확인하고, 경험한 상품을 평가해 주세요." : "상품은 주문이 저장될 때 한 번 배정됐어요. 개봉 전에는 실제 구성을 공개하지 않습니다."}</p>
+          <div class="order-status-copy"><h2>${isSingleOrder ? "선택한 상품을 평가해 주세요." : opened ? "오늘의 발견을 확인해요." : "박스 안의 구성은 아직 비밀이에요."}</h2><p>${isSingleOrder ? "실제 결제는 없으며, 상품 상세와 평가 연결을 확인하는 모의 주문입니다." : opened ? order.boxType === "test" ? "테스트 샘플과 함께 배정된 상품을 확인하고 맛·향·구매 의향을 평가해 주세요." : "주문 시 무작위 배정된 상품을 확인하고, 경험한 상품을 평가해 주세요." : "상품은 주문이 저장될 때 한 번 배정됐어요. 개봉 전에는 실제 구성을 공개하지 않습니다."}</p>
             ${opened ? `<div class="order-meta"><span>${Number(order.boxCount)}개 ${isSingleOrder ? "상품" : "박스"}</span><span>${money(order.totalAmount)} · 모의 금액</span>${order.savings > 0 ? `<span>개별가 합계 ${money(order.retailValue)} · 절약 ${money(order.savings)}</span>` : ""}${testCampaign ? `<span>테스트: ${escapeHtml(testCampaign.name)}</span>` : ""}<span>${escapeHtml(new Date(order.createdAt).toLocaleString("ko-KR"))}</span></div>` : `<button class="button button-dark" type="button" data-action="open-order">발견 박스 개봉하기 <span aria-hidden="true">→</span></button>`}
           </div>
         </section>
         ${opened ? `
           <section class="opened-boxes section-block" aria-labelledby="opened-boxes-title">
-            <div class="section-heading"><div><h2 id="opened-boxes-title">${isSingleOrder ? "주문한 상품" : "이번 상자의 구성"}</h2><p>${isSingleOrder ? "선택한 시연 상품의 정보를 확인해 보세요." : "주문 때 저장된 무작위 배정 결과입니다. 새로고침해도 바뀌지 않습니다."}</p></div><span class="step-chip">${uniqueProductIds.length}종 ${isSingleOrder ? "상품" : "배정"}</span></div>
+            <div class="section-heading"><div><h2 id="opened-boxes-title">${isSingleOrder ? "주문한 상품" : "이번 박스의 구성"}</h2><p>${isSingleOrder ? "선택한 시연 상품의 정보를 확인해 보세요." : "주문 때 저장된 무작위 배정 결과입니다. 새로고침해도 바뀌지 않습니다."}</p></div><span class="step-chip">${uniqueProductIds.length}종 ${isSingleOrder ? "상품" : "배정"}</span></div>
             <div class="opened-box-list">${(order.boxes || []).map((box) => renderOpenedBox(box, isSingleOrder)).join("")}</div>
           </section>
           <section class="review-section section-block" aria-labelledby="review-section-title">
@@ -2002,7 +2002,7 @@
     const herb = getHerb(product.herbId) || DATA.herbs[0];
     const health = productHealth(product);
     const actionsFirst = state.view === "taste";
-    const orderActions = `<div class="dialog-order-actions"><button class="button button-dark full-width" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${hasPurchasedProduct(product.id) ? "다시 구매하기" : "시연 구매하기"} · ${money(product.price)}</button><button class="button button-outline full-width" type="button" data-action="navigate" data-view="boxes">랜덤박스에서 발견하기</button></div>`;
+    const orderActions = `<div class="dialog-order-actions"><button class="button button-dark full-width" type="button" data-action="buy-product" data-product-id="${escapeHtml(product.id)}">${hasPurchasedProduct(product.id) ? "다시 구매하기" : "시연 구매하기"} · ${money(product.price)}</button><button class="button button-outline full-width" type="button" data-action="navigate" data-view="boxes">랜덤 박스에서 발견하기</button></div>`;
     return `
       <dialog class="detail-dialog product-dialog" id="detail-dialog" aria-labelledby="dialog-title">
         <form method="dialog"><button class="dialog-close" aria-label="닫기">×</button></form>
@@ -2184,7 +2184,7 @@
       };
     }
 
-    /* 글자와 상자가 겹치지 않도록 실제 글자 크기를 재서 상자 크기와 위치를 정한다. */
+    /* 글자와 박스가 겹치지 않도록 실제 글자 크기를 재서 박스 크기와 위치를 정한다. */
     function textRight(element) {
       const range = document.createRange();
       return Math.max(...[...element.querySelectorAll("h1, p, .inside-hero-actions button")].map((node) => {
