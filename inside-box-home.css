@@ -426,8 +426,7 @@
 .inside-empty-prompt { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 19px; border: 1px dashed var(--line); border-radius: 12px; color: var(--sub); font-size: 12px; }
 .inside-empty-prompt .inside-btn { flex: none; }
 .inside-product-herb-photo { position: absolute; bottom: 9px; left: 11px; width: 58px; height: 58px; border: 3px solid var(--hd-market-card); border-radius: 50%; object-fit: cover; pointer-events: none; }
-.recommended-image { position: relative; }
-.recommended-image .inside-product-herb-photo { width: 52px; height: 52px; aspect-ratio: 1; }
+
 .inside-market .inside-product-card { border-color: rgba(43,31,23,.12); background: var(--hd-market-card); }
 .inside-market .inside-product-tag { color: var(--hd-cream); }
 .inside-market .inside-product-format { color: var(--hd-cream); }
