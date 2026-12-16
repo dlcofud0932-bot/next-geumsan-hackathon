@@ -56383,9 +56383,14 @@ const CLAY = STYLE === "clay";
 document.body.classList.add("s-" + STYLE);
 
 /* ---------- 저장 ---------- */
-/* 발표용으로 새 저장 이름을 쓴다: 이전 테스트 기록(ygo-v2 등)은 불러오지 않는다. 주소에 ?reset=1을 붙이면 도감을 처음부터 시작한다. */
-const SAVE_KEY = "ygo-v3";
-if (QS.get("reset") === "1") { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+/* 미리보기 도감 초기화: 이전 발표·테스트 저장은 불러오지 않고 새 기록부터 시작한다. */
+const SAVE_KEY = "ygo-v4";
+if (QS.get("reset") === "1") {
+  try { [SAVE_KEY, "ygo-v3", "ygo-v2", "ygo-gps-found", "ygo-found"].forEach(key => localStorage.removeItem(key)); } catch (e) {}
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete("reset");
+  history.replaceState(history.state, "", cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+}
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
 if (!saved) saved = { found: [] };
