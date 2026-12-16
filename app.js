@@ -14,6 +14,8 @@
   const PRIMARY_NAV = window.HerbNavigation.items;
   const HOME_SECTIONS = ["birth-experience", "shop", "test-results"];
   const HERB_GO_AVAILABLE = false;
+  /* K-허준 게임 주소. 같은 폴더의 k-heojun.html로 간다. 따로 배포하면 그 주소로 바꾼다. */
+  const K_HEOJUN_URL = "k-heojun.html";
   const TASTE_OPTIONS = ["구수함", "담백함", "향긋함", "쌉싸름함", "쌉쌀함", "풀 향", "상쾌함", "은은한 단맛", "새콤달콤", "깊은 단맛"];
   const AROMA_OPTIONS = ["향긋함", "진한 향", "담백한 향", "은은한 뿌리 향", "진한 풀 향", "시원한 향", "열매 향", "은은한 향"];
   const FORM_OPTIONS = ["차", "원액", "청", "스낵"];
@@ -2173,7 +2175,7 @@
         <button class="text-button" type="button" data-action="navigate" data-view="seller">사업주</button>
         ${HERB_GO_AVAILABLE
           ? `<button class="text-button" type="button" data-action="navigate" data-view="taste" data-target="herb-go">약초GO</button>`
-          : '<button class="text-button" type="button" disabled>약초GO · 준비 중</button>'}
+          : `<a class="text-button" href="${K_HEOJUN_URL}">K-허준</a>`}
       </nav>`;
     if (state.view === "discover") {
       return `
