@@ -79,8 +79,6 @@ p { color: var(--muted); }
 .text-button span { color: #86927f; font-size: 16px; transition: transform .18s ease; }
 .text-button:hover span { transform: translate(2px,-2px); }
 
-.data-notice { display: flex; align-items: flex-start; gap: 11px; padding: 13px 15px; border: 1px solid #e1e1d3; border-radius: 10px; background: rgba(251,250,245,.8); }
-.data-notice p { margin: 0; color: #737c6f; font-size: 11px; line-height: 1.6; }
 .notice-mark { width: 19px; height: 19px; flex: 0 0 auto; display: inline-grid; place-items: center; border: 1px solid #a7b198; border-radius: 50%; color: #6b7e60; font-size: 11px; font-weight: 700; line-height: 1; }
 .empty-inline { padding: 18px; border: 1px dashed #cbd2c4; border-radius: 9px; color: #7e8879; font-size: 12px; }
 

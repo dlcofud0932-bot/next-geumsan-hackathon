@@ -312,7 +312,8 @@
 
 /* 추천 카드: 홈의 인기 음료 카드(.popular-card)와 같은 밝은 바탕·기운 세로 카드·이름표 */
 .recommend-stage { --ink: var(--hd-dark-ink); --sub: var(--hd-market-sub); --mute: var(--hd-market-sub); --line: var(--hd-market-line); --leaf: var(--hd-leaf-deep); --sand: var(--hd-dark-ink); --cta: var(--hd-dark-ink); --cta-ink: var(--hd-cream); --service-button-hover: #45342a; position: relative; isolation: isolate; overflow: clip; padding: clamp(26px,3.4vw,44px) clamp(18px,3vw,38px) clamp(20px,2.4vw,30px); border-radius: 24px; background: var(--hd-market); color: var(--ink); color-scheme: light; }
-.recommend-cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(16px,2.6vw,36px); margin: 0; padding: 0; list-style: none; }
+/* 추천이 4개보다 적어도 가운데로 모이게 열 수를 카드 수에 맞춘다. */
+.recommend-cards { display: grid; grid-template-columns: repeat(var(--cards,4),minmax(0,260px)); justify-content: center; gap: clamp(16px,2.6vw,36px); margin: 0; padding: 0; list-style: none; }
 .recommend-item { display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; align-content: start; text-align: center; }
 .recommend-item:nth-child(even) { padding-top: 18px; }
 .recommend-item h3 { position: relative; width: 100%; max-width: 236px; margin: 0 0 30px; }
@@ -330,7 +331,8 @@
 .order-next-box p { margin: 0; color: var(--sub); font-size: 14px; line-height: 1.6; }
 .order-next-box .button { flex: none; }
 @media (max-width: 900px) {
-  .recommend-cards { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 34px; }
+  .recommend-cards { grid-template-columns: repeat(min(2,var(--cards,4)),minmax(0,260px)); row-gap: 34px; }
+  .recommend-item:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - clamp(8px,1.3vw,18px)); }
 }
 @media (max-width: 760px) {
   .recommend-stage { border-radius: 18px; }
@@ -348,3 +350,60 @@
   #app:not(.is-consumer-home) .metric-grid-p0.is-without-price { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #app:not(.is-consumer-home) .metric-grid-p0.is-without-price .metric-card:last-child { grid-column: auto; }
 }
+
+/* 출하 시기 할인가: 원래 가격에 줄을 긋고 옆에 할인가와 할인율을 둔다. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.price-line { position: relative; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; white-space: nowrap; }
+.price-line del { color: var(--sub, var(--mute)); font-size: .84em; font-weight: 500; text-decoration-thickness: 1.5px; }
+.price-line strong { font-weight: 800; }
+.price-line em { color: var(--leaf); font-size: .92em; font-style: normal; font-weight: 800; }
+.birth-product-line .price-line { margin-left: 6px; }
+.season-sale-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 16px; color: var(--sub); font-size: 13px; line-height: 1.5; }
+.season-sale-note b { color: var(--leaf); font-size: 15px; font-weight: 800; }
+.recommend-item .recommend-price { margin: 0 0 12px; color: var(--ink); font-size: 16px; }
+.recommend-item .recommend-price strong { margin: 0; }
+
+/* 선물 선택 박스: 왼쪽에서 고른 것이 칸막이 박스 네 칸에 담긴다. */
+.gift-builder .section-heading p { margin-top: 10px; }
+.gift-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,340px); align-items: start; gap: clamp(20px,3vw,40px); }
+.gift-side { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--hd-header-height) + 14px); display: grid; gap: 18px; }
+.gift-picker { grid-column: 1; grid-row: 1; display: grid; gap: 34px; min-width: 0; }
+.gift-picker h2, .gift-tray h2 { margin: 0; color: var(--ink); font: 800 17px/1.3 var(--font-body); }
+.gift-tray-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--mute); font-size: 13px; }
+.gift-tray-head b { color: var(--sand); font-size: 17px; }
+.gift-slots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 0; padding: 10px; border-radius: 8px; background: var(--hd-kraft); list-style: none; }
+.gift-slots li { position: relative; aspect-ratio: 1 / .86; display: grid; place-items: center; overflow: hidden; border-radius: 3px; background: var(--hd-kraft-deep); box-shadow: inset 0 9px 16px rgba(43,31,23,.42); color: var(--hd-cream); }
+.gift-slots li > span { font: 400 26px/1 var(--font-display); opacity: .62; }
+.gift-slots img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.gift-slots b { position: absolute; right: 0; bottom: 0; left: 0; padding: 18px 9px 7px; background: linear-gradient(transparent, rgba(43,31,23,.86)); font-size: 12px; line-height: 1.3; }
+.gift-slots button { position: absolute; top: 0; right: 0; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: var(--hd-cream); font-size: 0; cursor: pointer; }
+.gift-slots button::before { content: "×"; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(43,31,23,.82); font: 700 17px/1 var(--font-body); }
+.gift-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 16px 12px; margin: 13px 0 0; padding: 0; list-style: none; }
+.gift-item { position: relative; width: 100%; display: grid; gap: 2px; padding: 0; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.gift-item img { width: 100%; height: auto; aspect-ratio: 1; display: block; margin-bottom: 6px; border-radius: 10px; object-fit: cover; transition: filter .2s; }
+.gift-item b { font-size: 14px; line-height: 1.35; }
+.gift-item small { color: var(--mute); font-size: 12px; line-height: 1.4; }
+.gift-check { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(43,31,23,.78); color: var(--hd-cream); font: 700 17px/1 var(--font-body); }
+.gift-item:hover:not(:disabled) img { filter: brightness(1.07); }
+.gift-item[aria-pressed="true"] img { outline: 3px solid var(--sand); outline-offset: 2px; }
+.gift-item[aria-pressed="true"] .gift-check { background: var(--sand); color: var(--hd-dark-ink); font-size: 14px; }
+.gift-item:disabled { cursor: not-allowed; }
+.gift-item:disabled img { filter: saturate(.5) brightness(.55); }
+.gift-item:disabled .gift-check { display: none; }
+.gift-status { margin: 12px 0; color: var(--ink); font-size: 13px; line-height: 1.55; }
+.gift-order .allergen-warning { margin: 14px 0 0; color: var(--mute); font-size: 12px; line-height: 1.6; }
+@media (max-width: 560px) { .inside-product-copy .price-line { gap: 1px 4px; font-size: 13.5px; } .inside-product-copy .price-line strong { font-size: 14px; } }
+@media (max-width: 1050px) { .gift-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .gift-layout { display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+  .gift-side { display: contents; }
+  .gift-tray { order: 1; position: sticky; z-index: 5; top: 56px; margin-inline: -15px; padding: 10px 15px 12px; background: var(--bg); box-shadow: 0 10px 18px -12px rgba(0,0,0,.6); }
+  .gift-picker { order: 2; }
+  .gift-order { order: 3; }
+  .gift-tray-head { margin-bottom: 6px; }
+  .gift-slots { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; padding: 6px; }
+  .gift-slots li { aspect-ratio: 1; }
+  .gift-slots b { display: none; }
+  .gift-grid { gap: 16px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .gift-item img { transition: none; } }

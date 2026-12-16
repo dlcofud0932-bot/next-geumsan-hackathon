@@ -29,7 +29,6 @@
 .birth-product-line span { color: var(--mute); font-weight: 700; }
 .birth-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .birth-result-actions .inside-btn { min-height: 42px; padding-inline: 13px; font-size: 11px; }
-.birth-result-note { margin-top: 12px; }
 .sample { color: var(--mute); font-size: 11px; line-height: 1.55; }
 .filters { display: flex; gap: 8px; margin: 18px 0; overflow-x: auto; scrollbar-width: none; }
 .filters::-webkit-scrollbar { display: none; }

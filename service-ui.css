@@ -173,7 +173,7 @@
 #app:not(.is-consumer-home) .herb-dex-name { color: var(--ink); }
 #app:not(.is-consumer-home) .herb-dex-status { color: var(--mute); }
 
-/* 발견 박스 선택·주문·개봉·평가 진행 표시 */
+/* 랜덤 박스 선택·주문·개봉·평가 진행 표시 */
 #app:not(.is-consumer-home) .box-flow-steps { width: min(100%, 800px); display: block; margin: 26px 0 0; }
 #app:not(.is-consumer-home) .box-flow-steps ol { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 #app:not(.is-consumer-home) .box-flow-steps li { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--hd-cream-surface-soft); color: var(--hd-muted-dim); font-size: 11px; font-weight: 700; }

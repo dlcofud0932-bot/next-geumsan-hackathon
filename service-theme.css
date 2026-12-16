@@ -213,7 +213,7 @@
   white-space: normal;
 }
 
-.is-service-view :is(.data-notice, .quiet-info-panel, .seller-footer-note) {
+.is-service-view .seller-footer-note {
   margin: 20px 0 0;
   padding: 13px 16px;
   border: 1px solid var(--line);
@@ -221,12 +221,12 @@
   background: transparent;
 }
 
-.is-service-view :is(.data-notice, .quiet-info-panel, .seller-footer-note) p {
+.is-service-view .seller-footer-note p {
   color: var(--mute);
   font-size: 13px;
 }
 
-.is-service-view :is(.notice-mark, .info-symbol) {
+.is-service-view .notice-mark {
   border-color: var(--line);
   color: var(--leaf);
 }
@@ -525,6 +525,13 @@
 
 .is-service-view .service-box-grid {
   width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .is-service-view .service-box-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .is-service-view .service-box-option {

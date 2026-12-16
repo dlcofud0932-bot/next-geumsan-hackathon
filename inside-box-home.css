@@ -1,4 +1,4 @@
-/* 사용자 제공 확정 홈페이지 · 분해도형 발견 박스 랜딩 */
+/* 사용자 제공 확정 홈페이지 · 분해도형 랜덤 박스 랜딩 */
 :root {
   --hd-canvas: #2f1e16;
   --hd-section: #39261c;
@@ -18,6 +18,9 @@
   --hd-market-sub: #6a5646;
   --hd-market-line: rgba(43,31,23,.2);
   --hd-leaf-deep: #4b6139;
+  /* 크라프트 박스: 겉면과 칸 안쪽 */
+  --hd-kraft: #b98e63;
+  --hd-kraft-deep: #7d5a3b;
   --hd-content-width: 1240px;
   --hd-box-width: 1150px;
   --hd-card-radius: 12px;
@@ -80,6 +83,8 @@
 .inside-top.is-solid { background: var(--hd-canvas); }
 
 .inside-brand { padding: 6px 0; border: 0; background: transparent; color: inherit; font: 400 20px/1.1 var(--font-display); letter-spacing: .02em; white-space: nowrap; }
+/* 헤더 로고는 손가락으로 누르기 쉽게 위아래 여백을 넓힌다(글자 위치는 그대로). */
+.inside-top .inside-brand { padding-block: 14px; }
 .inside-brand small { margin-left: 8px; color: var(--sub); font: 700 11px/1 var(--font-body); letter-spacing: .16em; }
 .inside-nav { display: flex; flex: 1; align-items: center; gap: clamp(10px, 2vw, 28px); }
 .inside-nav-main { display: flex; align-items: center; gap: inherit; margin-inline: auto; }
@@ -209,10 +214,6 @@
 .birth-health small { display: block; margin-top: 10px; color: #5d4a3b; font-size: 12px; line-height: 1.6; }
 .birth-health a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .inside-birth-section .birth-result-actions .inside-btn { font-size: 12px; }
-.inside-birth-section .birth-result-note { margin: 16px 0 0; }
-.inside-birth-section .data-notice { border-color: var(--line); background: rgba(246,238,226,.06); margin-top: 16px; }
-.inside-birth-section .data-notice p { color: var(--sub); }
-.inside-birth-section .notice-mark { border-color: var(--line); color: var(--leaf); }
 .inside-home .published-tests-section { color: var(--ink); }
 .inside-home .published-tests-section h2,
 .inside-home .published-test-card h3,
@@ -417,7 +418,7 @@
 .inside-product-copy > .inside-product-health { min-height: 0; color: var(--sub); font-size: 13px; line-height: 1.5; }
 .inside-product-health b { display: block; margin-bottom: 2px; color: var(--leaf); font-size: 14px; font-weight: 800; line-height: 1.4; }
 .inside-health-note { margin: 0 0 14px; color: var(--sub); font-size: 13px; line-height: 1.6; }
-.inside-product-copy > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 5px; margin-top: 4px; }
+.inside-product-copy > div { display: grid; justify-items: start; gap: 2px; margin-top: 4px; }
 .inside-product-copy strong { color: var(--sand); font-size: 15px; }
 .inside-product-copy small { color: var(--dim); font-size: 11px; }
 .inside-product-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 13px 13px; }
@@ -430,7 +431,6 @@
 .inside-market .inside-product-card { border-color: rgba(43,31,23,.12); background: var(--hd-market-card); }
 .inside-market .inside-product-tag { color: var(--hd-cream); }
 .inside-market .inside-product-format { color: var(--hd-cream); }
-.inside-section-note { margin: 13px 0 0; color: var(--dim); font-size: 11px; line-height: 1.5; }
 
 .inside-box-section { padding: 76px var(--home-gutter) 78px; background: var(--hd-section); color: var(--ink); scroll-margin-top: 24px; }
 .inside-box-section-head { width: min(100%,var(--home-inner)); display: grid; grid-template-columns: minmax(0,1fr) minmax(170px,.5fr); align-items: center; gap: 30px; margin: 0 auto 28px; }
@@ -438,7 +438,7 @@
 .inside-box-emblem img { width: 100%; aspect-ratio: 1.15; display: block; object-fit: contain; }
 .inside-box-emblem > span { position: absolute; right: 0; bottom: 2px; width: 61px; height: 61px; display: grid; place-content: center; border: 1px solid var(--line); border-radius: 50%; background: #39261c; color: var(--sand); font: 400 23px/1 var(--font-display); text-align: center; }
 .inside-box-emblem > span small { display: block; margin-top: 3px; color: var(--sub); font: 800 9px/1 var(--font-body); letter-spacing: .08em; }
-.inside-box-choice-grid { width: min(100%,var(--home-inner)); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 0 auto; }
+.inside-box-choice-grid { width: min(100%,var(--home-inner)); display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0 auto; }
 .inside-box-choice { display: flex; flex-direction: column; align-items: flex-start; min-height: 242px; padding: 18px; border: 1px solid rgba(244,234,217,.28); border-radius: var(--hd-card-radius); background: rgba(244,234,217,.035); }
 .inside-box-choice-photo { width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 16 / 9; display: block; margin: -18px -18px 18px; border-radius: 11px 11px 0 0; object-fit: cover; }
 .inside-box-choice h3 { margin: 9px 0 7px; color: var(--ink); font: 400 24px/1.13 var(--font-display); }
@@ -451,7 +451,6 @@
 .inside-box-test .inside-eyebrow { color: var(--leaf); }
 .inside-box-test .inside-btn.is-ghost { border-color: rgba(167,191,132,.55); }
 .inside-box-test.is-closed .inside-box-choice-photo { filter: saturate(.75) brightness(.82); }
-.inside-box-section > .inside-section-note { width: min(100%,var(--home-inner)); margin: 15px auto 0; }
 
 .inside-home .published-tests-section { --mute: var(--hd-muted); background: #332219; color: var(--ink); }
 .inside-home .published-tests-section .eyebrow { color: var(--leaf); }
@@ -476,6 +475,9 @@
 
 @media (max-width: 900px) {
   .inside-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 1100px) { .inside-box-choice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 640px) {
   .inside-box-choice-grid { grid-template-columns: 1fr; }
   .inside-box-choice { min-height: 0; }
 }
