@@ -79,6 +79,8 @@
     giftItems: Array.isArray(loadValue("giftItems", [])) ? loadValue("giftItems", []) : [],
     boxConfiguring: Boolean(initialRoute.boxType),
     testCampaignId: loadValue("testCampaignId", ""),
+    includePresentation: loadValue("includePresentation", true) !== false,
+    planLoading: false,
     sellerTargetKey: loadValue(
       "sellerTargetKey",
       firstProduct ? `product:${firstProduct.id}` : `herb:${DATA.herbs[0].id}`
@@ -1746,20 +1748,27 @@
       .map((product) => product.id))];
   }
 
-  function reviewsForTarget(target) {
+  /* 발표용 예시 데이터(presentation-data.js)는 사업주 화면 집계에만 더하고, 소비자 추천·박스 구성에는 쓰지 않는다. */
+  function presentationData(include) {
+    return include && DATA.presentationData ? DATA.presentationData : { reviews: [], reactions: [] };
+  }
+
+  function reviewsForTarget(target, includePresentation = state.includePresentation) {
     const productIds = new Set(productIdsForTarget(target));
+    const presentation = presentationData(includePresentation).reviews.filter((review) => productIds.has(review.productId));
     const hosted = (DATA.organizerReviews || [])
       .filter((review) => productIds.has(review.productId))
       .map((review) => ({ ...review, source: "organizer" }));
     const service = state.reviews
       .filter((review) => productIds.has(review.productId))
       .map((review) => ({ ...review, source: "serviceDemo" }));
-    return [...hosted, ...service];
+    /* 실제 시연 평가를 앞에 둬서 방금 남긴 의견이 유지할 점·개선 검토 인용에 먼저 쓰이게 한다. */
+    return [...service, ...hosted, ...presentation];
   }
 
-  function reactionsForTarget(target) {
+  function reactionsForTarget(target, includePresentation = state.includePresentation) {
     const productIds = new Set(productIdsForTarget(target));
-    return state.reactions.filter((reaction) => productIds.has(reaction.productId) && (reaction.reaction === "like" || reaction.reaction === "dislike"));
+    return [...presentationData(includePresentation).reactions, ...state.reactions].filter((reaction) => productIds.has(reaction.productId) && (reaction.reaction === "like" || reaction.reaction === "dislike"));
   }
 
   function reactionCounts(reactions) {
@@ -1824,9 +1833,13 @@
     return { positive, concerns, sources };
   }
 
+  function sourceLabel(source) {
+    return source === "organizer" ? "주최 측 가상 후기" : source === "presentation" ? "발표용 예시 데이터" : "서비스 시연 평가";
+  }
+
   /* 실제 의견 한 건과 활용 방향, 근거(건수·출처)를 함께 보여준다. */
   function renderOpinion(opinions, sources, direction, kind) {
-    const origin = sources[0] === "organizer" ? "주최 측 가상 후기" : "서비스 시연 평가";
+    const origin = sourceLabel(sources[0]);
     const basis = opinions.length === 1
       ? `소비자 한 명이 남긴 ${kind} 의견이에요. 전체 소비자의 공통 반응은 아니에요.`
       : `${kind} 의견 ${opinions.length}건 중 하나예요.`;
@@ -1898,16 +1911,20 @@
 
   function renderSourceCards(reviews) {
     const organizerCount = reviews.filter((review) => review.source === "organizer").length;
-    const serviceCount = reviews.filter((review) => review.source !== "organizer").length;
+    const serviceCount = reviews.filter((review) => review.source === "serviceDemo").length;
+    const presentationCount = reviews.filter((review) => review.source === "presentation").length;
+    const presentation = DATA.presentationData;
     return `
       <div class="source-cards">
         <article class="source-card"><span class="source-dot source-pending"></span><div><span class="eyebrow">주최 측 가상 구매 후기</span><strong>${organizerCount}건 집계</strong><p>${escapeHtml((DATA.organizerReviews || []).length ? "주최 측이 제공한 가상 후기예요. 실제 구매자의 의견이 아니에요." : DATA.sources.organizerReviews.note)}</p><small>${escapeHtml(DATA.sources.organizerReviews.label)}</small></div></article>
+        ${presentation ? `<article class="source-card"><span class="source-dot ${state.includePresentation ? "source-active" : "source-pending"}"></span><div><span class="eyebrow">${escapeHtml(presentation.label)}</span><strong>${state.includePresentation ? `${presentationCount}건 집계` : "집계에서 제외됨"}</strong><p>${escapeHtml(presentation.note)}</p><small>출처: presentation-data.js</small></div></article>` : ""}
         <article class="source-card"><span class="source-dot source-active"></span><div><span class="eyebrow">서비스 내 시연 평가</span><strong>${serviceCount}건 집계</strong><p>박스 체험 또는 개별 상품 모의 구매에서 저장된 평가입니다.</p><small>출처: 이 브라우저에 저장된 주문·평가 데이터</small></div></article>
       </div>`;
   }
 
   function renderReactionAnalytics(reactions, reviewCount) {
     const counts = reactionCounts(reactions);
+    const presentationCount = reactions.filter((reaction) => reaction.source === "presentation").length;
     return `
       <article class="analytics-card reaction-analytics">
         <div class="analytics-card-heading"><h3>상품 선호도 응답</h3><span class="sample-count">주문별 응답</span></div>
@@ -1917,29 +1934,69 @@
           <div><span>전체 카드 응답</span><strong>${counts.total}건</strong></div>
           <div><span>상세 평가</span><strong>${reviewCount}건</strong></div>
         </div>
-        <p class="reaction-analytics-note">취소한 반응은 제외합니다. 같은 소비자의 다른 주문은 별도 응답으로 집계하며, 이 수치는 재구매율이나 전체 구매자 만족도를 뜻하지 않습니다.</p>
+        <p class="reaction-analytics-note">취소한 반응은 제외합니다. 같은 소비자의 다른 주문은 별도 응답으로 집계하며, 이 수치는 재구매율이나 전체 구매자 만족도를 뜻하지 않습니다.${presentationCount ? ` 이 중 ${presentationCount}건은 발표용 예시 데이터예요.` : ""}</p>
+      </article>`;
+  }
+
+  /* 선택한 대상의 실제 상세 평가를 최신순으로 보여준다. 집계 수치만으로 알 수 없는 이유를 사업주가 직접 읽게 한다. */
+  function renderReviewList(reviews, showProductName, product) {
+    const clean = (value) => String(value || "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    const registered = product && (clean(product.flavor) || clean(product.aroma))
+      ? `<p class="review-registered-traits">등록된 상품 정보 · 맛 <strong>${escapeHtml(clean(product.flavor) || "미등록")}</strong> · 향 <strong>${escapeHtml(clean(product.aroma) || "미등록")}</strong> — 소비자 의견과 비교해 보세요.</p>`
+      : "";
+    const scoreLabels = [["taste", "맛"], ["aroma", "향"], ["packageRating", "패키지"], ["satisfaction", "만족도"]];
+    const sorted = [...reviews].sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+    const entry = (review) => {
+      const product = getProduct(review.productId);
+      const scores = scoreLabels
+        .map(([key, label]) => [label, Number(review[key])])
+        .filter(([, value]) => Number.isFinite(value) && value >= 1 && value <= 5)
+        .map(([label, value]) => `${label} ${value}`)
+        .join(" · ");
+      const likes = String(review.likes || "").trim();
+      const improvements = String(review.improvements || "").trim();
+      const text = String(review.text || "").trim();
+      const opinions = likes || improvements
+        ? `${likes ? `<p><b>좋았던 점</b> ${escapeHtml(likes)}</p>` : ""}${improvements ? `<p><b>개선됐으면 하는 점</b> ${escapeHtml(improvements)}</p>` : ""}`
+        : text ? `<p>${escapeHtml(text)}</p>` : `<p class="review-entry-empty">의견 없이 별점만 남긴 평가예요.</p>`;
+      const date = Date.parse(review.createdAt) ? new Date(review.createdAt).toLocaleDateString("ko-KR") : "";
+      return `<li class="review-entry"><div class="review-entry-head">${showProductName && product ? `<strong>${escapeHtml(product.name)}</strong>` : ""}<span class="demo-badge">${sourceLabel(review.source)}</span>${date ? `<small>${escapeHtml(date)}</small>` : ""}</div>${scores ? `<p class="review-entry-scores">${escapeHtml(scores)} <small>/ 5</small></p>` : ""}${opinions}</li>`;
+    };
+    const visible = sorted.slice(0, 4);
+    const rest = sorted.slice(4);
+    return `
+      <article class="analytics-card review-analytics">
+        <div class="analytics-card-heading"><h3>상세 평가</h3><span class="sample-count">${reviews.length}건 · 최신순</span></div>
+        ${registered}
+        ${reviews.length
+          ? `<ul class="review-entry-list">${visible.map(entry).join("")}</ul>${rest.length ? `<details class="review-entry-more"><summary>나머지 ${rest.length}건 보기</summary><ul class="review-entry-list">${rest.map(entry).join("")}</ul></details>` : ""}`
+          : `<div class="no-rating-data"><span>—</span><p>아직 상세 평가가 없어요. 소비자가 내 주문·평가에서 별점과 의견을 저장하면 여기에 그대로 보여요.</p></div>`}
       </article>`;
   }
 
   function renderPlanningResult() {
     if (!state.planOutput) return "";
     const output = state.planOutput;
+    const draft = output.planDraft;
     const jsonRequest = escapeHtml(JSON.stringify(state.planRequest, null, 2));
     const jsonResponse = escapeHtml(JSON.stringify(output, null, 2));
     return `
       <section class="plan-result" id="planner-result" aria-labelledby="plan-result-title">
-        <div class="plan-result-header"><div><span class="eyebrow">PLANNING + BRANDING · DEMO</span><h3 id="plan-result-title">기획·브랜딩 초안</h3><p class="seller-section-context">기획 대상 <strong>${escapeHtml(state.planRequest.target.label)}</strong></p></div><span class="demo-badge">${escapeHtml(output.displayLabel)}</span></div>
-        <div class="plan-insight-feature"><span class="plan-card-label">CONSUMER INSIGHT</span><p>${escapeHtml(output.consumerInsight)}</p><small>${escapeHtml(output.evidence.summary)}</small></div>
+        <div class="plan-result-header"><div><span class="eyebrow">PLANNING + BRANDING</span><h3 id="plan-result-title">기획·브랜딩 초안</h3><p class="seller-section-context">기획 대상 <strong>${escapeHtml(state.planRequest.target.label)}</strong></p></div><span class="demo-badge">${escapeHtml(output.displayLabel)}</span></div>
+        <div class="plan-insight-feature"><span class="plan-card-label">CONSUMER INSIGHT</span><p>${escapeHtml(output.consumerInsight)}</p>${output.keepPoint ? `<p class="plan-keep-point"><b>유지할 점</b> ${escapeHtml(output.keepPoint)}</p>` : ""}<small>${escapeHtml(output.evidence.summary)}</small></div>
+        <div class="plan-result-grid plan-draft-grid">
+          <article class="plan-result-card plan-draft-card"><span class="plan-card-label">${draft.improvement.kind === "direction" ? "PRODUCT IMPROVEMENT" : "NEXT QUESTION"}</span><h4>${draft.improvement.kind === "direction" ? "상품 개선 방향" : "다음 평가에서 물어볼 질문"}</h4><p class="plan-draft-sentence">${draft.improvement.kind === "direction" ? escapeHtml(draft.improvement.text) : `“${escapeHtml(draft.improvement.text)}”`}</p>${draft.improvement.note ? `<p class="plan-muted">${escapeHtml(draft.improvement.note)}</p>` : ""}</article>
+          <article class="plan-result-card plan-draft-card"><span class="plan-card-label">PRODUCT COPY</span><h4>상품 소개 문구</h4><p class="plan-draft-sentence">${escapeHtml(draft.productCopy.text)}</p><p class="plan-muted">${escapeHtml(draft.productCopy.basis)}</p></article>
+          <article class="plan-result-card plan-draft-card"><span class="plan-card-label">ANALYSIS BASIS</span><h4>분석 근거</h4><p>${escapeHtml(draft.evidence.counts)}</p><p class="plan-muted">${escapeHtml(draft.evidence.used)}</p>${output.evidence.priceResponse?.count ? `<p class="plan-muted">희망 가격 응답 ${output.evidence.priceResponse.count}건 · ${output.evidence.priceResponse.median ? `중앙값 ${money(output.evidence.priceResponse.median)}` : "가격 분포 자료 없음"}</p>` : ""}</article>
+        </div>
         <div class="plan-result-grid">
-           <article class="plan-result-card"><span class="plan-card-label">ANALYSIS BASIS</span><h4>${output.evidence.count}건 확인</h4><p>주최 측 후기 ${output.evidence.sourceCounts.organizer}건 · 서비스 시연 평가 ${output.evidence.sourceCounts.serviceDemo}건</p><p>따봉 ${output.evidence.preferenceResponses?.likeCount || 0}건 · 비추 ${output.evidence.preferenceResponses?.dislikeCount || 0}건 · 전체 응답 ${output.evidence.preferenceResponses?.count || 0}건</p><p>${escapeHtml(output.evidence.feedbackSummary || "서술형 의견이 없습니다.")}</p>${output.evidence.priceResponse?.count ? `<p class="plan-muted">희망 가격 응답 ${output.evidence.priceResponse?.count || 0}건 · ${output.evidence.priceResponse?.median ? `중앙값 ${money(output.evidence.priceResponse.median)}` : "가격 분포 자료 없음"}</p>` : ""}</article>
-          <article class="plan-result-card"><span class="plan-card-label">PRODUCT IMPROVEMENT</span><h4>기존 상품 개선 방향</h4><p>${escapeHtml(output.improvementDirection)}</p></article>
           <article class="plan-result-card"><span class="plan-card-label">NEW PRODUCT · IDEA</span><h4>${escapeHtml(output.newProductConcept.name)}</h4><p>${escapeHtml(output.newProductConcept.description)}</p><span class="plan-status-tag">${escapeHtml(output.newProductConcept.status)}</span></article>
           <article class="plan-result-card"><span class="plan-card-label">TARGET CUSTOMER</span><h4>${escapeHtml(output.targetCustomer.description)}</h4><p>${escapeHtml(output.targetCustomer.status)}</p></article>
           <article class="plan-result-card plan-brand-card"><span class="plan-card-label">BRAND CONCEPT</span><h4>${escapeHtml(output.brand.concept)}</h4><div class="name-candidates">${output.brand.nameCandidates.map((name) => `<span>${escapeHtml(name)}</span>`).join("")}</div></article>
-          <article class="plan-result-card plan-brand-card"><span class="plan-card-label">PRODUCT & BRAND STORY</span><h4>브랜드 이야기 초안</h4><p>${escapeHtml(output.brand.story)}</p><div class="copy-draft"><span>상품 소개 문안</span><p>${escapeHtml(output.brand.productCopy)}</p><small>${escapeHtml(output.brand.copyBasis)}</small></div></article>
+          <article class="plan-result-card plan-brand-card"><span class="plan-card-label">PRODUCT & BRAND STORY</span><h4>브랜드 이야기 초안</h4><p>${escapeHtml(output.brand.story)}</p></article>
         </div>
         <p class="plan-disclaimer">${escapeHtml(output.disclaimer)}</p>
-        <details class="schema-details"><summary>AI 연결용 요청·응답 데이터 구조 보기</summary><div class="schema-columns"><div><h4>요청 데이터</h4><pre>${jsonRequest}</pre></div><div><h4>응답 데이터</h4><pre>${jsonResponse}</pre></div></div></details>
+        <details class="schema-details"><summary>요청·응답 데이터 보기</summary><div class="schema-columns"><div><h4>요청 데이터</h4><pre>${jsonRequest}</pre></div><div><h4>응답 데이터</h4><pre>${jsonResponse}</pre></div></div></details>
       </section>`;
   }
 
@@ -2050,7 +2107,7 @@
           <div class="section-heading"><div><h2 id="dashboard-title">소비자 반응</h2><p class="seller-section-context"><strong>${escapeHtml(target.label)}</strong>에 연결된 평가만 집계해요.</p></div><span class="dashboard-period">시연 대시보드 · 실시간 집계</span></div>
           <div class="seller-toolbar">
             <div><label for="seller-target">분석할 약초 또는 상품</label><select id="seller-target" name="seller-target">${targetOptions()}</select></div>
-            <span class="target-kind">${targetType}</span>
+            <div class="seller-toolbar-actions">${DATA.presentationData ? `<button class="button button-outline presentation-toggle" type="button" data-action="toggle-presentation" aria-pressed="${state.includePresentation}">발표용 예시 데이터 ${state.includePresentation ? "포함 중" : "꺼짐"}</button>` : ""}<span class="target-kind">${targetType}</span></div>
           </div>
           <div class="metric-grid metric-grid-p0${price.count ? "" : " is-without-price"}">
             ${dashboardMetric("평가 건수", String(reviewCount), "건", reviewCount ? "출처별 집계 내역은 아래에서 확인" : "아직 연결된 평가가 없습니다")}
@@ -2065,6 +2122,7 @@
             </article>
             ${price.count ? `<article class="analytics-card price-analytics"><div class="analytics-card-heading"><h3>희망 구매 가격</h3></div>${renderPriceAnalysis(reviews)}</article>` : ""}
             ${renderReactionAnalytics(reactions, reviewCount)}
+            ${renderReviewList(reviews, target.type === "herb", target.product)}
             <article class="analytics-card source-analytics"><div class="analytics-card-heading"><h3>분석 데이터 출처</h3><span class="source-lock">출처 분리</span></div>${renderSourceCards(reviews)}</article>
           </div>
           <div class="signals-section"><div class="section-heading compact-heading"><div><h3>유지할 점과 개선 검토</h3><p>실제 후기·별점만 근거로 사용합니다. 적은 응답이나 따봉·비추만으로 원인을 단정하지 않습니다.</p></div></div>${renderSignalCards(reviews, reactions)}</div>
@@ -2073,7 +2131,7 @@
         ${renderSellerTestManagement()}
         <section class="planning-section" id="planning" aria-labelledby="planning-title">
           <div class="planning-intro"><h2 id="planning-title">반응을 읽고,<br /><em>다음 이야기를 기획해요.</em></h2><p>선택한 약초·상품 정보와 확인 가능한 반응을 바탕으로 개선 방향과 브랜드 초안을 함께 살펴보세요.</p></div>
-          <div class="planning-request-card"><div class="request-step"><span>01</span><div><strong>대상 선택</strong><p>위의 분석 대상을 사용합니다.</p></div></div><div class="request-step"><span>02</span><div><strong>근거 확인</strong><p>집계 건수와 자료 출처를 함께 표시합니다.</p></div></div><div class="request-step"><span>03</span><div><strong>기획 초안 확인</strong><p>실제 AI가 아닌 규칙 기반 시연 결과입니다.</p></div></div><button class="button button-dark full-width" type="button" data-action="generate-plan">상품기획·브랜딩 초안 만들기 <span aria-hidden="true">→</span></button><p class="api-status-note"><span class="status-pulse"></span> AI API 미연결 · 외부 호출과 예산 사용 없음</p></div>
+          <div class="planning-request-card"><div class="request-step"><span>01</span><div><strong>대상 선택</strong><p>위의 분석 대상을 사용합니다.</p></div></div><div class="request-step"><span>02</span><div><strong>근거 확인</strong><p>집계 건수와 자료 출처를 함께 표시합니다.</p></div></div><div class="request-step"><span>03</span><div><strong>반응 분석·초안</strong><p>실제 평가를 집계해 반응 분석과 기획·브랜딩 초안을 만들어요.</p></div></div><button class="button button-dark full-width" type="button" data-action="generate-plan" ${state.planLoading ? 'disabled aria-busy="true"' : ""}>반응 분석·기획 초안 만들기 <span aria-hidden="true">→</span></button><p class="api-status-note" role="status"><span class="status-pulse"></span> 평가 데이터만 근거로 작성 · 외부 전송 없음</p></div>
           ${renderPlanningResult()}
         </section>
         <section class="seller-footer-note"><span class="notice-mark" aria-hidden="true">i</span><p>기획 문안은 판매자가 실제 상품 정보와 제조 가능성을 확인한 뒤 사용해야 합니다. 확인되지 않은 효능, 원산지, 생산자 정보는 표시하지 않습니다.</p></section>
@@ -2606,7 +2664,7 @@
         : "비추를 저장했어요. 다음 추천과 기본 박스에서 선택 가능성을 낮춥니다.";
 
     const sellerTarget = targetFromKey(state.sellerTargetKey);
-    if (!reviewsForTarget(sellerTarget).length && !reactionsForTarget(sellerTarget).length) {
+    if (!reviewsForTarget(sellerTarget, false).length && !reactionsForTarget(sellerTarget, false).length) {
       state.sellerTargetKey = `product:${productId}`;
       storeValue("sellerTargetKey", state.sellerTargetKey);
     }
@@ -2697,22 +2755,37 @@
       openOrder();
     } else if (action === "toggle-reaction") {
       togglePreferenceReaction(control.dataset.orderId, control.dataset.productId, control.dataset.reaction);
-    } else if (action === "generate-plan") {
-      const target = targetFromKey(state.sellerTargetKey);
-      const reviews = reviewsForTarget(target);
-      const reactions = reactionsForTarget(target);
-      state.planRequest = window.HerbPlanner.createRequest({
-        target: { type: target.type, id: target.id, label: target.label },
-        herb: target.herb,
-        product: target.product,
-        reviews,
-        reactions,
-        sources: DATA.sources,
-      });
-      state.planOutput = window.HerbPlanner.createDemoResponse(state.planRequest);
+    } else if (action === "toggle-presentation") {
+      state.includePresentation = !state.includePresentation;
+      storeValue("includePresentation", state.includePresentation);
+      state.planOutput = null;
+      state.planRequest = null;
+      state.notice = state.includePresentation ? "발표용 예시 데이터를 사업주 집계에 포함했어요." : "발표용 예시 데이터를 빼고 실제 시연 평가만 집계해요.";
       renderApp();
-      document.getElementById("planner-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (action === "generate-plan") {
+      generatePlan();
     }
+  }
+
+  /* 기획 초안: 화면의 평가 데이터로 규칙 기반 반응 분석과 기획·브랜딩 초안을 만든다. */
+  function generatePlan() {
+    if (state.planLoading) return;
+    const target = targetFromKey(state.sellerTargetKey);
+    const reviews = reviewsForTarget(target);
+    const reactions = reactionsForTarget(target);
+    const request = window.HerbPlanner.createRequest({
+      target: { type: target.type, id: target.id, label: target.label },
+      herb: target.herb,
+      product: target.product,
+      reviews,
+      reactions,
+      sources: DATA.sources,
+    });
+    state.planRequest = request;
+    state.planOutput = window.HerbPlanner.createDemoResponse(request);
+    state.planLoading = false;
+    renderApp();
+    document.getElementById("planner-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function handleChange(event) {
@@ -2954,7 +3027,7 @@
       };
       state.reviews = [...state.reviews, review];
       state.storageWarning = !saveValue("reviews", state.reviews);
-      if (!reviewsForTarget(targetFromKey(state.sellerTargetKey)).length) {
+      if (!reviewsForTarget(targetFromKey(state.sellerTargetKey), false).length) {
         state.sellerTargetKey = `product:${productId}`;
         saveValue("sellerTargetKey", state.sellerTargetKey);
       }

@@ -1071,7 +1071,8 @@
 }
 
 /* 선호도 응답은 한 줄을 다 써서 옆 빈칸이 생기지 않게 한다. */
-#app:not(.is-consumer-home) .reaction-analytics { grid-column: 1 / -1; }
+#app:not(.is-consumer-home) :is(.reaction-analytics, .review-analytics) { grid-column: 1 / -1; }
+#app:not(.is-consumer-home) .review-entry-head small { font-size: 12px; }
 @media (min-width: 761px) {
   #app:not(.is-consumer-home) .reaction-count-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

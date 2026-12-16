@@ -1,4 +1,4 @@
-/* AI API 연결 전까지 사용하는 규칙 기반 시연 처리기입니다. */
+/* 평가 데이터로 요청 데이터를 만들고, 규칙 기반 기획 초안을 만든다. */
 (function () {
   /* 후기에서 찾을 표현. [화면에 보일 이름, 본문에서 찾을 어간들] */
   const KEYWORDS = {
@@ -45,7 +45,7 @@
     const concerns = [];
     const sources = { positive: [], concerns: [] };
     let count = 0;
-    const add = (list, key, text, review) => { list.push(text); sources[key].push(review.source === "organizer" ? "organizer" : "serviceDemo"); };
+    const add = (list, key, text, review) => { list.push(text); sources[key].push(["organizer", "presentation"].includes(review.source) ? review.source : "serviceDemo"); };
     reviews.forEach((review) => {
       const likes = clean(review.likes);
       const improvements = clean(review.improvements);
@@ -97,12 +97,35 @@
       : "아쉬웠던 이유가 맛인지 향인지 다음 평가에서 한 가지 더 물어보세요.";
   }
 
-  /* 소개 문구는 등록된 맛·향·단위로만 만든다. 후기나 효능은 넣지 않는다. */
-  function productIntro(product) {
+  /* 개선 의견에서 검토할 구성을 한 구절로 찾는다. 의견에 근거가 없으면 null을 돌려 임의로 만들지 않는다. */
+  function improveAction(text) {
+    const aspect = findAspect(text);
+    if (aspect === "가격") return "가격이나 용량을 조정한 구성";
+    if (aspect === "포장") return "포장을 바꾼 구성";
+    if (aspect === "양") return "용량을 바꾼 구성";
+    const stronger = /싱겁|싱거|밍밍|약하|약해|연해|연한 편|진하(?:면|게)|진했으면/.test(text);
+    const weaker = /강하|강해|강한|너무 진|연하(?:면|게)|연했으면|줄여|줄이|줄였|부담|쓴맛|쓰다|써요|씁쓸|자극/.test(text);
+    if (stronger === weaker) return null;
+    const subject = aspect || "맛이나 향";
+    return weaker ? `${subject}의 강도를 낮춘 구성` : `${withJosa(subject, "을", "를")} 더 진하게 한 구성`;
+  }
+
+  /* 근거가 부족할 때 사업주가 다음 소비자 평가에서 물어볼 질문 */
+  function nextQuestion(aspect) {
+    return aspect ? `${withJosa(aspect, "이", "가")} 어떤 점에서 아쉬우셨나요?` : "맛과 향 중 어떤 점이 가장 좋았고, 어떤 점이 아쉬우셨나요?";
+  }
+
+  /* 등록된 맛·향을 소개 문구에 쓰기 좋은 꼴로 다듬는다. */
+  function registeredTraits(product) {
     const clean = (value) => String(value || "").replace(/\s*\([^)]*\)\s*/g, " ").trim();
     const rawFlavor = clean(product.flavor);
     const flavor = !rawFlavor || /(?:함|맛|향)$/.test(rawFlavor) ? rawFlavor : `${rawFlavor}${/콤$/.test(rawFlavor) ? "한" : ""} 맛`;
-    const aroma = clean(product.aroma);
+    return { flavor, aroma: clean(product.aroma) };
+  }
+
+  /* 소개 문구는 등록된 맛·향·단위로만 만든다. 후기나 효능은 넣지 않는다. */
+  function productIntro(product) {
+    const { flavor, aroma } = registeredTraits(product);
     const traits = flavor && aroma && !aroma.includes(flavor) && !flavor.includes(aroma)
       ? `${withJosa(flavor, "과", "와")} ${withJosa(aroma, "을", "를")} 담은 `
       : flavor || aroma ? `${withJosa(aroma.includes(flavor) ? aroma : flavor, "을", "를")} 담은 ` : "";
@@ -144,6 +167,8 @@
       concernKeywords: findKeywords(split.concerns, "concerns", 5),
       positiveExamples: split.positive.slice(0, 2),
       concernExamples: split.concerns.slice(0, 2),
+      /* 긍정 의견이 무엇에 대한 이야기인지 센다. 소개 문구에서 확인된 장점을 고를 때 쓴다. */
+      positiveAspects: ["맛", "향"].map((aspect) => ({ aspect, count: split.positive.filter((text) => findAspect(text) === aspect).length })).filter((item) => item.count > 0).sort((a, b) => b.count - a.count),
     };
     return result;
   }
@@ -157,16 +182,16 @@
     };
     const sourceCounts = reviews.reduce(
       (counts, review) => {
-        const source = review.source === "organizer" ? "organizer" : "serviceDemo";
+        const source = ["organizer", "presentation"].includes(review.source) ? review.source : "serviceDemo";
         counts[source] += 1;
         return counts;
       },
-      { organizer: 0, serviceDemo: 0 }
+      { organizer: 0, serviceDemo: 0, presentation: 0 }
     );
 
     return {
       schemaVersion: "herb-planning-request.v1",
-      mode: "demo-rule-based",
+      mode: "rule-based",
       requestedAt: new Date().toISOString(),
       target: {
         type: target.type,
@@ -235,8 +260,9 @@
     const feedback = evidence.feedback || { positiveCount: 0, concernCount: 0, positiveKeywords: [], concernKeywords: [], positiveExamples: [], concernExamples: [] };
     const preferenceResponses = evidence.preferenceResponses || { count: 0, likeCount: 0, dislikeCount: 0 };
     const priceResponse = evidence.priceResponse || { count: 0, median: null, distribution: [] };
+    const sourceText = [`서비스 시연 ${evidence.sourceCounts.serviceDemo}건`, `주최 측 가상 후기 ${evidence.sourceCounts.organizer}건`, evidence.sourceCounts.presentation ? `발표용 예시 ${evidence.sourceCounts.presentation}건` : ""].filter(Boolean).join(" · ");
     const evidenceText = evidence.sampleCount
-      ? `상세 평가 ${evidence.sampleCount}건(서비스 시연 ${evidence.sourceCounts.serviceDemo}건 · 주최 측 후기 ${evidence.sourceCounts.organizer}건)과 빠른 선호도 응답 ${preferenceResponses.count}건을 확인했습니다. 긍정 의견 ${feedback.positiveCount}건, 개선 의견 ${feedback.concernCount}건입니다. 표본이 적을 수 있어 방향 탐색용으로만 해석합니다.`
+      ? `상세 평가 ${evidence.sampleCount}건(${sourceText})과 빠른 선호도 응답 ${preferenceResponses.count}건을 확인했습니다. 긍정 의견 ${feedback.positiveCount}건, 개선 의견 ${feedback.concernCount}건입니다. 표본이 적을 수 있어 방향 탐색용으로만 해석합니다.`
       : preferenceResponses.count
         ? `상세 평가 없이 따봉 ${preferenceResponses.likeCount}건, 비추 ${preferenceResponses.dislikeCount}건의 빠른 선호도만 확인했습니다. 구체적인 이유를 알 수 없어 다음 평가 질문을 제안합니다.`
         : "연결된 소비자 평가가 없어 데이터 기반 인사이트는 아직 없습니다. 아래 제안은 상품 기본 정보로 만든 기획 가설입니다.";
@@ -266,6 +292,48 @@
       ? `좋았던 점 ${feedback.positiveCount}건, 개선 의견 ${feedback.concernCount}건이 접수됐습니다.${feedback.positiveKeywords.length ? ` 선호 키워드: ${feedback.positiveKeywords.map((item) => item.word).join("·")}.` : ""}${feedback.concernKeywords.length ? ` 개선 키워드: ${feedback.concernKeywords.map((item) => item.word).join("·")}.` : ""}${feedback.positiveExamples?.length ? ` 긍정 의견 예: “${feedback.positiveExamples[0]}”.` : ""}${feedback.concernExamples?.length ? ` 개선 의견 예: “${feedback.concernExamples[0]}”.` : ""}`
       : "서술형 의견이 없어 맛·향·패키지의 이유는 아직 파악할 수 없습니다.";
 
+    /* 평가 기반 기획 초안: 개선 방향 1문장, 소개 문구 1문장, 분석 근거. 근거가 없으면 방향 대신 다음 평가 질문을 준다. */
+    const concern = feedback.concernExamples?.[0] || null;
+    const concernAspect = concern ? findAspect(concern) : null;
+    let draftImprovement;
+    if (concern && improveAction(concern)) {
+      draftImprovement = { kind: "direction", text: `“${concern}”라는 의견을 바탕으로 ${withJosa(improveAction(concern), "을", "를")} 검토해 보세요.`, note: feedback.concernCount === 1 ? "소비자 한 명이 남긴 의견이에요. 전체 소비자의 공통 반응은 아니에요." : `개선 의견 ${feedback.concernCount}건 중 하나예요.`, used: `${concernAspect || "상품"}에 대한 개선 의견` };
+    } else if (concern) {
+      draftImprovement = { kind: "question", text: nextQuestion(concernAspect), note: `개선 의견 “${concern}”만으로는 무엇을 바꿀지 정할 수 없어 질문을 제안해요.`, used: `${concernAspect || "상품"}에 대한 개선 의견` };
+    } else if (usable.length > 1) {
+      const lowest = Math.min(...usable.map(([, value]) => value));
+      const weakest = usable.filter(([, value]) => Math.abs(value - lowest) < 0.0001);
+      const tied = Math.abs(Math.max(...usable.map(([, value]) => value)) - lowest) < 0.0001 || weakest.length > 1;
+      const label = !tied && ["맛", "향", "패키지"].includes(weakest[0][0]) ? weakest[0][0] : null;
+      draftImprovement = { kind: "question", text: nextQuestion(label), note: tied ? "별점 차이가 없어 특정 항목을 개선 대상으로 고르지 않았어요." : `${weakest[0][0]} 평균 ${lowest.toFixed(1)}/5가 가장 낮지만(상세 평가 ${evidence.sampleCount}건${evidence.sampleCount === 1 ? " · 소비자 한 명의 평가" : ""}) 이유를 적은 의견이 없어 질문을 제안해요.`, used: tied ? "상세 평가 별점" : `${weakest[0][0]} 별점` };
+    } else {
+      draftImprovement = { kind: "question", text: nextQuestion(null), note: preferenceResponses.count ? "따봉·비추만으로는 좋거나 아쉬운 이유를 알 수 없어 질문을 제안해요." : evidence.sampleCount ? "비교할 수 있는 별점이나 의견이 부족해 질문을 제안해요." : "연결된 평가가 없어 개선 방향을 만들지 않았어요.", used: null };
+    }
+
+    let draftCopy;
+    if (facts.product) {
+      const traits = registeredTraits(facts.product);
+      const unit = facts.product.unit ? ` (${facts.product.unit})` : "";
+      const liked = (feedback.positiveAspects || []).find((item) => (item.aspect === "맛" && traits.flavor) || (item.aspect === "향" && traits.aroma));
+      if (liked) {
+        const phrase = liked.aspect === "맛" ? traits.flavor : traits.aroma;
+        draftCopy = { text: `${withJosa(phrase, "이", "가")} 돋보이는 ${productName}${unit}.`, basis: `등록된 ${liked.aspect} 정보와 ${liked.aspect}에 대한 긍정 의견 ${liked.count}건을 함께 사용했어요.`, used: `${liked.aspect}에 대한 긍정 의견` };
+      } else {
+        draftCopy = { text: `${productIntro(facts.product)}.`, basis: feedback.positiveCount ? "긍정 의견이 등록된 맛·향과 이어지지 않아 등록 정보만 사용했어요." : "확인된 장점이 없어 등록된 맛·향·판매 단위만 사용했어요.", used: null };
+      }
+    } else {
+      draftCopy = { text: `${withJosa(herbName, "을", "를")} 활용한 금산 ${format}.`, basis: "약초 전체를 고르면 등록된 약초 정보만 사용해요. 상품을 고르면 맛·향과 긍정 의견을 함께 써요.", used: null };
+    }
+    const usedEvidence = [draftCopy.used, draftImprovement.used].filter(Boolean);
+    const planDraft = {
+      improvement: draftImprovement,
+      productCopy: draftCopy,
+      evidence: {
+        counts: `상세 평가 ${evidence.sampleCount}건(${sourceText}) · 따봉 ${preferenceResponses.likeCount}건 · 비추 ${preferenceResponses.dislikeCount}건 · 긍정 의견 ${feedback.positiveCount}건 · 개선 의견 ${feedback.concernCount}건`,
+        used: usedEvidence.length ? `사용한 근거: ${usedEvidence.join(", ")}` : "사용한 평가 근거 없음 · 등록된 상품 정보만 사용",
+      },
+    };
+
     const nameCandidates = [
       `${herbName} 오늘의 한 잔`,
       `${herbName} 작은 발견`,
@@ -275,7 +343,7 @@
     return {
       schemaVersion: "herb-planning-response.v1",
       generatedBy: "rule-based-demo",
-      displayLabel: "시연용 결과 · 실제 AI 생성 아님",
+      displayLabel: "평가 데이터 기반 자동 초안",
       consumerInsight: insight,
       evidence: {
         summary: evidenceText,
@@ -288,6 +356,7 @@
         testCampaignCount: evidence.evaluatedTestCampaigns,
       },
       improvementDirection: improvement,
+      planDraft,
       newProductConcept: {
         name: `${herbName} 미니 테이스팅 세트 (기획 가설)`,
         description: `${herbName} 가공품을 소량씩 경험하도록 구성하는 아이디어입니다. 실제 상품 구성과 제조 가능성은 별도로 검토해야 합니다.`,
@@ -302,10 +371,10 @@
         nameCandidates,
         concept: `금산 약초를 일상의 새로운 맛 경험으로 소개하는 ${herbName} 브랜드 방향`,
         story: `${withJosa(productName, "을", "를")} 통해 ${herbName} 가공품을 가볍게 발견하는 경험을 제안합니다. 원산지, 생산자, 재배 과정에 관한 실제 정보가 확인되기 전까지 해당 사실은 이야기 문안에 넣지 않습니다.`,
-        productCopy: facts.product ? productIntro(facts.product) : `${withJosa(herbName, "을", "를")} 활용한 ${format}`,
-        copyBasis: `${facts.product ? "등록된 맛·향·판매 단위" : "등록된 약초 정보"}만 사용했어요.${feedback.positiveExamples?.length ? ` 참고한 긍정 의견 ${feedback.positiveCount}건 중 하나: “${feedback.positiveExamples[0]}”` : ""}`,
+        productCopy: draftCopy.text,
+        copyBasis: draftCopy.basis,
       },
-      disclaimer: "기획 검토를 위한 규칙 기반 시연 결과입니다. 실제 AI API를 호출하지 않았으며, 제조 가능성·시장성·표시 광고 적합성을 보장하지 않습니다.",
+      disclaimer: "이 화면의 평가 데이터만 근거로 자동 작성한 기획 검토용 초안입니다. 제조 가능성·시장성·표시 광고 적합성은 사업주가 확인해 주세요.",
     };
   }
 
