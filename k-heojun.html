@@ -26,6 +26,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 body.play .hud{opacity:1}
 .top{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
 .top>*{pointer-events:auto}
+.game-home-link{color:var(--ink);text-decoration:none}
+.game-home-link[hidden]{display:none}
+.game-home-link:focus-visible,.start-home-link:focus-visible,.home-link:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.start-home-link{color:var(--ink);text-decoration:none;text-align:center;padding:12px 16px}
 .brand{display:flex;align-items:center;gap:8px;border-radius:18px;padding:6px 12px 6px 6px;height:48px}
 .brand .mk{width:36px;height:36px;border-radius:12px;background:linear-gradient(160deg,#7cc04a,#3f7d2a);display:grid;place-items:center}
 .brand b{font-family:Jua,system-ui;font-size:22px;font-weight:400;line-height:1}
@@ -426,6 +430,7 @@ body.s-clay .slot{border-radius:20px;box-shadow:inset 0 -4px 0 rgba(120,90,40,.1
 .tales.buddy:disabled{opacity:.75}
 .mnote{font-size:11.5px;color:var(--sub);text-align:center;margin-top:8px}
 @media (max-width:540px){.mapb span{display:none}.mapb{padding:0 13px}.zone small{display:none}}
+@media (max-width:420px){#testBtn{display:none}}
 /* 타이틀: 질감 고르기 */
 .seg{display:flex;align-items:center;gap:6px;margin-top:12px;background:#f1e9d6;border-radius:14px;padding:4px}
 .seg span{font-size:12.5px;font-weight:700;color:var(--sub);padding:0 6px 0 8px}
@@ -470,6 +475,7 @@ body.s-clay .slot{border-radius:20px;box-shadow:inset 0 -4px 0 rgba(120,90,40,.1
 
 <div class="top hud">
   <button class="chip ib glass" id="helpBtn" aria-label="도움말"><b class="disp" style="font-size:22px">?</b></button>
+  <a class="chip ib glass game-home-link" id="gameHomeLink" href="index.html" aria-label="HERB DISCOVERY 홈페이지 바로가기" title="HERB DISCOVERY 홈페이지로 이동" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg></a>
   <button class="chip ib glass" id="testBtn" aria-label="연출 시험"><b style="font-size:19px">🎬</b></button>
   <button class="chip glass" id="modeBtn" aria-label="걷기 방식 바꾸기"><i></i><span id="modeTxt">준비 중</span></button>
   <span class="sp"></span>
@@ -527,12 +533,12 @@ body.s-clay .slot{border-radius:20px;box-shadow:inset 0 -4px 0 rgba(120,90,40,.1
     </div>
     <button class="primary" id="goGps"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>GPS로 산책 시작</button>
     <button class="ghost" id="goDemo">조이스틱으로 걸어 보기</button>
+    <a class="ghost start-home-link" href="index.html">HERB DISCOVERY 홈페이지 바로가기 ↗</a>
     <div class="dollseg" id="dollSeg" hidden></div>
     <div class="seg" id="styleSeg" role="group" aria-label="질감"><span>질감</span><button data-s="current">지금 그대로</button><button data-s="clay">클레이</button></div>
     <p class="note">화면 속 카드만 모으는 게임이에요. 축제 날짜는 해마다 달라요.</p>
   </div>
 </div>
-
 <div class="flash" id="flash" hidden></div>
 <div class="travel" id="travel" hidden><canvas></canvas>
   <div class="tvbar"><b id="tvFrom"></b><i>→</i><b id="tvTo"></b><small id="tvKm"></small></div>
@@ -56445,7 +56451,7 @@ const title = createTitle($("titleCv"), { clay: CLAY, hero: HERO2D, bg: QS.get("
 function begin(m) {
   title.stop();
   initAudio(); audioState.running = true;
-  $("start").hidden = true; document.body.classList.add("play");
+  $("start").hidden = true; document.body.classList.add("play"); $("gameHomeLink").hidden = false;
   G.viewHalf = R.viewHalf();
   G.begin("demo");
   if (m === "gps") startGPS(); else toast("조이스틱을 밀거나 가고 싶은 곳을 톡 누르세요.");
@@ -56712,7 +56718,7 @@ function renderDex() {
   // 쿠폰함 (예시)
   $("cpN").textContent = `${G.coupons.filter(c => !c.used).length}장`;
   $("cpNote").textContent = COUPON_NOTE;
-  $("homeLink").href = HOME_URL;
+  $("homeLink").href = COUPON_URL;
   $("cpList").innerHTML = G.coupons.length ? G.coupons.slice().reverse().map(c => { const C = COUPONS[c.kind]; return `<div class="cp ${c.used ? "used" : ""}"><span class="stub">${esc(C.off)}</span><span class="bd"><b>${esc(C.title)}</b><small>${esc(C.shop)}</small><small>${esc(MEDALS[c.kind].name)} 훈장 · ${esc(c.at)}${c.ym ? ` · ${+c.ym.slice(5)}월` : ""}</small><button data-c="${esc(c.id)}" ${c.used ? "disabled" : ""}>${c.used ? "사용함" : "홈페이지에서 사용하기 ↗"}</button></span><span class="ex2">예시</span></div>`; }).join("") : `<p class="cpempty">훈장을 받으면 여기에 쿠폰이 들어와요.</p>`;
 }
 $("mList").onclick = e => { const b = e.target.closest("[data-m]"); if (!b || b.disabled) return; $("dex").hidden = true; const m = b.dataset.m; enqueue(() => playAch(m === "month" ? { kind: "month", ym: [...G.medals.months].sort().at(-1) } : { kind: m })); };
